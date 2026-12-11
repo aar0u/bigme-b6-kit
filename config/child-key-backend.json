@@ -1,0 +1,36 @@
+{
+  "package": "com.xrz.settings",
+  "user": 10,
+  "apk_path": "/system/app/XrzSettings/XrzSettings.apk",
+  "apk_sha256": "e619ceb234512bce02def5e4538349bfb272746f1478b01888f5d08f36455b8e",
+  "activities": [
+    "com.xrz.settings.bluooth.BluetoothTest",
+    "com.xrz.settings.datetime.DateTimeActivity",
+    "com.xrz.settings.ui.ScreenshotActivity",
+    "com.xrz.settings.datetime.TimeZoneActivity",
+    "test.AbActivity",
+    "com.xrz.settings.eink.AppRefreshSetActivity",
+    "com.xrz.settings.screensaver.ImageSelectActivity",
+    "com.xrz.settings.recents.RecentActivity",
+    "com.xrz.settings.welcome.WelcomeLanguageActivity",
+    "com.xrz.settings.ui.SysUpdateActivity",
+    "com.xrz.settings.ota.OTAPersistActivity",
+    "com.xrz.settings.appmanager.AppManagerAt",
+    "com.xrz.settings.ui.CustomMenuActivity",
+    "com.xrz.settings.ui.MenuUserAppSetActivity",
+    "com.xrz.settings.screensaver.ScreenSaveTextAdjustActivity",
+    "com.xrz.settings.wifi.WifiLogin",
+    "com.xrz.settings.screensaver.ScreenSaverStyleSetActivity",
+    "com.xrz.settings.ota.OTAActivity",
+    "com.xrz.settings.wifi.WifiTest"
+  ],
+  "system_settings": {
+    "menu_0_func": "0",
+    "menu_1_func": "1",
+    "menu_1_user_app": "com.tencent.weread.eink",
+    "menu_2_func": "1",
+    "menu_2_user_app": "com.socialnmobile.colordict",
+    "menu_3_func": "2",
+    "menu_4_func": "3"
+  }
+}

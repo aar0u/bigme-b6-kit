@@ -1,0 +1,36 @@
+{
+  "owner_user": 0,
+  "child_user": 10,
+  "launcher": "app.inkos",
+  "home_activity": "app.inkos/com.github.gezimos.inkos.MainActivity",
+  "input_method": "com.xrz.input/com.keanbin.pinyinime.PinyinIME",
+  "gesture_overlay": "com.android.internal.systemui.navbar.gestural",
+  "allowed_apps": [
+    "com.xrz.ebook.shelf",
+    "com.ebook.wifitransferbook",
+    "com.tencent.weread.eink",
+    "com.socialnmobile.colordict",
+    "dev.local.b6userswitch"
+  ],
+  "reader_backend": "com.xrz.xreaderV3",
+  "retain_backends": [
+    "com.android.launcher3",
+    "com.xrz.input",
+    "com.google.android.inputmethod.latin",
+    "com.xrz.standby",
+    "com.xrz.sys.control",
+    "com.xrz.res.service",
+    "com.google.android.documentsui"
+  ],
+  "restrictions": [
+    "no_install_apps",
+    "no_install_unknown_sources",
+    "no_uninstall_apps",
+    "no_add_user",
+    "no_remove_user",
+    "no_factory_reset",
+    "no_control_apps",
+    "no_outgoing_calls",
+    "no_sms"
+  ]
+}
