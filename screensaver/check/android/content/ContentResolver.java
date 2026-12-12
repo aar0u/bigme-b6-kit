@@ -1,0 +1,1 @@
+package android.content; import android.net.Uri; import android.os.Bundle; public class ContentResolver { public Bundle call(Uri u, String method, String argument, Bundle data) { throw new AssertionError(); } }

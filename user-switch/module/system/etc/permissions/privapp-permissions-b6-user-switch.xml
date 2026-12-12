@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<permissions>
-    <privapp-permissions package="dev.local.b6userswitch">
-        <permission name="android.permission.MANAGE_USERS" />
-    </privapp-permissions>
-</permissions>

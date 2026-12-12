@@ -30,7 +30,9 @@
     "menu_1_user_app": "com.tencent.weread.eink",
     "menu_2_func": "1",
     "menu_2_user_app": "com.socialnmobile.colordict",
-    "menu_3_func": "2",
-    "menu_4_func": "3"
+    "menu_3_func": "1",
+    "menu_3_user_app": "dev.local.b6keyhome",
+    "menu_4_func": "1",
+    "menu_4_user_app": "dev.local.b6userswitch"
   }
 }

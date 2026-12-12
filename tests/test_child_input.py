@@ -32,8 +32,10 @@ class ChildInputTests(unittest.TestCase):
                 "pm disable --user 10 com.xrz.settings/" + activity
             ) < unhide for activity in config["activities"]
         ))
-        self.assertIn("settings --user 10 put system menu_3_func 2", commands)
-        self.assertIn("settings --user 10 put system menu_4_func 3", commands)
+        self.assertIn("settings --user 10 put system menu_3_func 1", commands)
+        self.assertIn("settings --user 10 put system menu_3_user_app dev.local.b6keyhome", commands)
+        self.assertIn("settings --user 10 put system menu_4_func 1", commands)
+        self.assertIn("settings --user 10 put system menu_4_user_app dev.local.b6userswitch", commands)
         config["user"] = 0
         with self.assertRaises(ValueError):
             self.module.plan(config)
@@ -52,6 +54,18 @@ class ChildInputTests(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, error):
                     self.module.main()
                 self.assertEqual(adb.call_count, len(responses))
+
+    def test_apply_requires_the_home_shortcut_before_changes(self):
+        args = ["configure-child-keys.py", "--serial", "test", "--apply",
+                "--state", "/tmp/b6-test-unused-state.json"]
+        responses = [self.config["apk_sha256"], "UserInfo{10:Child:10} android.os.usertype.full.RESTRICTED",
+                     "10", "No activity found"]
+        with patch("sys.argv", args), patch(
+            "subprocess.run", side_effect=[subprocess.CompletedProcess([], 0, s, "") for s in responses]
+        ) as adb:
+            with self.assertRaisesRegex(SystemExit, "Install the Bigme Assistant module"):
+                self.module.main()
+        self.assertEqual(adb.call_count, len(responses))
 
 
 if __name__ == "__main__":

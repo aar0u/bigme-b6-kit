@@ -66,7 +66,7 @@ Configure four home entries:
 | 大我阅读器 | `com.xrz.ebook.shelf/ebook.xrz.company.ui.MainActivity` |
 | 微信读书 | `com.tencent.weread.eink/com.tencent.weread.LauncherActivity` |
 | 词典 | `com.socialnmobile.colordict/.activity.Main` |
-| 家长账号 | `dev.local.b6userswitch/.ToOwner` |
+| Bigme 助手 | `dev.local.b6userswitch/.MainActivity` |
 
 Use a light theme, keep Android navigation available, lock home-item editing, and disable web/settings/contact search and unnecessary gesture actions.
 

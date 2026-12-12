@@ -61,10 +61,14 @@ def main():
             "system": set(config["system_settings"]),
             "secure": {"xrz_setup_complete"},
         }
-        if set(snapshot) != set(expected) or any(
-            set(snapshot[table]) != keys for table, keys in expected.items()
-        ):
+        if (set(snapshot) != set(expected)
+                or set(snapshot["secure"]) != expected["secure"]
+                or set(snapshot["system"]) not in (expected["system"], expected["system"] - {"menu_3_user_app"})):
             raise ValueError("Rollback state does not match the supported settings")
+        # Snapshots made before the separate Home APK did not record its package binding.
+        if "menu_3_user_app" not in snapshot["system"]:
+            if shell("settings --user 10 get system menu_3_user_app") == "dev.local.b6keyhome":
+                snapshot["system"]["menu_3_user_app"] = "null"
         undo = ["pm hide --user 10 com.xrz.settings"]
         for table, values in snapshot.items():
             for key, value in values.items():
@@ -102,6 +106,11 @@ def main():
         return
     if shell("am get-current-user") != "10":
         raise SystemExit("Keep the configured child foreground during installation")
+    home = config["system_settings"]["menu_3_user_app"]
+    resolved = shell("cmd package resolve-activity --brief --user 10 -a android.intent.action.MAIN "
+                     "-c android.intent.category.INFO -p " + shlex.quote(home))
+    if not any(line.startswith(home + "/") for line in resolved.splitlines()):
+        raise SystemExit("Install the Bigme Assistant module with the Home shortcut first")
     dump = shell("dumpsys package com.xrz.settings")
     block = dump.split("    User 10:", 1)[1].split("\nQueries:", 1)[0]
     if "hidden=true" not in block or any(

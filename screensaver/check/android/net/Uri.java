@@ -1,0 +1,1 @@
+package android.net; public final class Uri { private String authority; public Uri(String authority) { this.authority=authority; } public String getEncodedAuthority() { return authority; } public Uri buildUpon() { return new Uri(authority); } public Uri encodedAuthority(String s) { authority=s; return this; } public Uri build() { return this; } }

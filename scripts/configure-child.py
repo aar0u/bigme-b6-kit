@@ -82,7 +82,6 @@ def main():
     actions = [
         f"pm set-home-activity --user {args.user} {shlex.quote(config['home_activity'])}",
         *plan(components, config, args.user),
-        f"pm disable --user {args.user} dev.local.b6userswitch/.ToChild",
         f"ime enable --user {args.user} {shlex.quote(config['input_method'])}",
         f"ime set --user {args.user} {shlex.quote(config['input_method'])}",
     ]

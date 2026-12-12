@@ -1,0 +1,6 @@
+id=b6_user_switch
+name=Bigme Assistant
+version=1.18
+versionCode=19
+author=Local
+description=Account switching, frontlight, Wi-Fi and same-user task controls. No background service.

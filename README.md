@@ -1,47 +1,34 @@
-# Bigme B6 kit
+# 大我 B6 配置工具包
 
-Device configuration and small tools tested on a rooted Bigme B6 with Android 14 and the MT6765 platform.
+适用于已 Root 的大我 B6 Color。实测环境为 Android 14、MT6765、`Bigme_V1.020260923`、Magisk 31.1。默认机主用户为 `0`，儿童限制用户为 `10`。本仓库不负责解锁、Root 或刷固件。
 
-This repository does not unlock the bootloader, root a device, or install firmware updates.
+## 重置或换机
 
-Start with [device checks](docs/device-checks.md) and read-only inspection. The kit supports owner user 0 and restricted child user 10:
+按[恢复与换机手册](docs/restore-setup.md)检查设备并重建配置。交给新对话里的 agent 时，提供仓库路径和手册里的指令。不同型号或固件不能直接套用。
 
-```sh
-python3 scripts/inspect-device.py --serial "$ADB_SERIAL"
-python3 scripts/inspect-device.py --serial "$ADB_SERIAL" --root
-```
+## 功能
 
-`ADB_SERIAL` is an authorized USB serial or the device's current `IP:port`. Do not expose port 5555 to the internet.
-
-| Setup | What it uses |
+| 功能 | 说明 |
 | --- | --- |
-| [Persistent ADB](docs/adb.md) | Android's `persist.adb.tcp.port` property |
-| [Charge limit](docs/charging.md) | Magisk script; stops at 80% and resumes at 75% |
-| [Account shortcuts](docs/account-switch.md) | Privileged APK supplied through a Magisk module |
-| [Child profile](docs/child-profile.md) | Restricted user, app allowlist, and inkOS |
-| [Child input](docs/child-input.md) | Bigme key settings and edge Back |
+| [设备检查](docs/device-checks.md) | 识别设备、固件、用户和恢复通道 |
+| [无线 ADB](docs/adb.md) | 使用 `persist.adb.tcp.port`；不要把 5555 端口暴露到互联网 |
+| [充电限制](docs/charging.md) | 80% 暂停充电，75% 恢复 |
+| [Bigme 助手](docs/account-switch.md) | 切换账号、调节冷暖前光、开关 Wi-Fi、回桌面、管理本账号最近任务 |
+| [儿童账号](docs/child-profile.md) | Android 原生限制用户、应用白名单、inkOS 桌面、Wi-Fi 导书 |
+| [儿童按键](docs/child-input.md) | 1 大我书架、2 微信读书、3 词典、4 回桌面、5 助手；从屏幕边缘滑动返回 |
+| [原厂屏保修复](docs/restore-setup.md#屏保是独立的固件补丁) | 独立 Magisk 模块 `b6_native_screensaver`；仅用于已验证的 `Bigme_V1.020260923` 原厂框架，不随助手安装 |
+| [回滚与维护](docs/recovery.md) | 恢复桌面、停用模块和充电脚本 |
 
-Keep the [recovery instructions](docs/recovery.md) available during setup.
-
-## Local checks
-
-The tests check the child configuration plans, the account helper's permissions, and the charge-limit script's built-in self-test. No device or third-party Python packages are needed:
+## 本地检查
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-Building the APK additionally requires a JDK and Android SDK. See [the account helper guide](docs/account-switch.md). The build runs the Java routing checks before signing.
+测试不需要设备或第三方 Python 包。APK 构建要求见[助手构建说明](docs/account-switch.md#build)。
 
-## Public-repository boundaries
+## 换电脑构建
 
-Do not commit partition backups, third-party APKs, account data, captures, device identifiers, or signing material.
+用仓库和常规构建工具即可重新生成两个模块，不必复制 `backups/` 或 `build/`。参见[助手构建说明](docs/account-switch.md#build)和[屏保构建说明](docs/restore-setup.md#从源码构建深睡修复包)。助手初装可生成新签名；覆盖升级需要原签名。如需公开仓库，先确认厂商允许再分发其中的原厂 JAR。
 
-The signing key and its password must be kept together in private storage outside this repository. Keep them on persistent storage, not only a RAM disk. Future APK updates must use the same signing key.
-
-Third-party software is referenced, not bundled:
-
-- [Magisk](https://github.com/topjohnwu/Magisk)
-- [inkOS](https://github.com/gezimos/inkOS), tested with the official v0.6 APK
-
-No license has been selected for this repository yet.
+第三方软件请从官方渠道获取：[Magisk](https://github.com/topjohnwu/Magisk)、[inkOS](https://github.com/gezimos/inkOS)（实测官方 v0.6）。仓库尚未选定许可证。

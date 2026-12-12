@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.local.b6userswitch"
+    android:versionCode="19"
+    android:versionName="1.18">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.MANAGE_USERS" />
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <queries>
+        <package android:name="com.xrz.sys.control" />
+        <package android:name="com.xrz.settings" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+    <application
+        android:label="Bigme 助手"
+        android:icon="@drawable/ic_bigme_assistant"
+        android:allowBackup="false"
+        android:usesNonSdkApi="true"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar">
+        <activity
+            android:name=".MainActivity"
+            android:theme="@android:style/Theme.Material.Light.Dialog.Alert"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".KeyHomeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+        <!-- Keep existing home shortcuts working without adding duplicate launcher entries. -->
+        <activity-alias
+            android:name=".ToOwner"
+            android:targetActivity=".MainActivity"
+            android:exported="true" />
+        <activity-alias
+            android:name=".ToChild"
+            android:targetActivity=".MainActivity"
+            android:exported="true" />
+    </application>
+</manifest>

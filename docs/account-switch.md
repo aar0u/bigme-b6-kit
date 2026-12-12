@@ -1,31 +1,29 @@
-# Account shortcuts
+# Bigme Assistant
 
-The app exposes two launcher aliases:
+**Bigme 助手** exposes the same menu in owner user 0 and child user 10. Other users cannot open it. The switch button always targets the other supported user and does not unlock the owner. Legacy shortcuts still open this menu. The separate, permission-free B6 Home APK handles the child's fourth physical key and has no launcher icon.
 
-| Account | Visible entry | Fixed target |
-| --- | --- | --- |
-| Owner 0 | 儿童账号 | Child 10 |
-| Child 10 | 家长账号 | Owner 0 |
+- **亮度调节** previews cold and warm frontlight changes while dragging and saves each level to the current user when released.
+- **Wi-Fi** toggles the radio. It does not add networks, open Android Settings, or change sleep settings.
+- **回到桌面** opens the current user's Android Home from the menu.
+- **最近任务** uses two stock Bigme icons per row: overlapping windows to switch to the task and a circled × to stop its app. The list stays open after stopping an app unless no tasks remain. Stopping an app can interrupt its downloads and notifications. The list has no thumbnails or tasks from another user. Home and Wi-Fi Import are excluded.
 
-Every other origin/component combination is rejected. Intent extras cannot choose a user or shell command.
+The module allowlists `MANAGE_USERS`, `REAL_GET_TASKS`, and `FORCE_STOP_PACKAGES`. The app also declares `REORDER_TASKS`, Wi-Fi state permissions, and `WRITE_SETTINGS`. Intent extras cannot pick a user, task, or setting.
 
-The app requests only `MANAGE_USERS`. This is a privileged user-management permission, not a narrowly scoped switch-only permission. The app limits its exposed behavior to the two fixed routes.
-
-The Magisk module supplies a privileged system-app path and the matching permission allowlist. It does not run a daemon, grant the app root, or change Magisk's multiuser root policy.
+The Magisk module does not run a daemon, grant root, or change Magisk's multiuser root policy. Its B6-only SELinux rule allows privileged apps to send the two frontlight commands to `xrz_device`. On the tested firmware, only `/dev/lm3630a` has that character-device label. Recheck the label and commands after a firmware update.
 
 ## Build
 
 Requirements:
 
 - Python 3.9 or newer.
-- A JDK.
+- JDK 17.
 - Android SDK platform 34 and Build Tools 34.0.0.
 - A private signing directory outside the repository.
 
 ```sh
 export JAVA_HOME="/path/to/jdk"
 export ANDROID_HOME="/path/to/android-sdk"
-export B6_SIGNING_DIR="$HOME/.local/share/bigme-b6-kit/signing"
+export B6_SIGNING_DIR="/path/to/private-signing"
 ```
 
 Keep `signing.p12` and `signing-password` together in an encrypted backup on persistent storage. Restore the same pair for upgrades.
@@ -33,66 +31,54 @@ Keep `signing.p12` and `signing-password` together in an encrypted backup on per
 Only for a new signing identity:
 
 ```sh
-python3 user-switch/build.py --generate-key
+python3 bigme-assistant/build.py --generate-key
 ```
 
 For later builds:
 
 ```sh
-python3 user-switch/build.py
+python3 bigme-assistant/build.py
 ```
 
 `AAPT_BINARY` can override `aapt` on hosts using a separate native build-tools package. `ANDROID_BUILD_TOOLS` can select another installed Build Tools version. SDK platform 34 is still required.
 
-The build runs the Java routing checks, signs the APK, and verifies its signature. Output is `user-switch/build/module/`.
-
-This directory is an ADB deployment payload, not a ZIP installer for Magisk's "Install from storage" button.
+The build checks user and task routing, signs and verifies both APKs, and writes `bigme-assistant/build/bigme-assistant-module.zip`.
 
 ## First deployment
 
 Keep a working ADB fallback. Do not use this app until the owner has a private PIN/password.
 
-```sh
-adb -s "$ADB_SERIAL" push user-switch/build/module /data/local/tmp/b6-user-switch-module
-adb -s "$ADB_SERIAL" shell
-```
-
-In the root device shell:
+Use Magisk's installer so it includes the frontlight rule in its boot policy. Copying the module directory by hand does not do that.
 
 ```sh
-su
-test ! -e /data/adb/modules/b6_user_switch || exit 1
-cp -R /data/local/tmp/b6-user-switch-module /data/adb/modules/b6_user_switch
-chown -R 0:0 /data/adb/modules/b6_user_switch
-find /data/adb/modules/b6_user_switch -type d -exec chmod 755 {} \;
-find /data/adb/modules/b6_user_switch -type f -exec chmod 644 {} \;
-reboot
+adb -s "$ADB_SERIAL" push bigme-assistant/build/bigme-assistant-module.zip /data/local/tmp/bigme-assistant-module.zip
+adb -s "$ADB_SERIAL" shell 'su -c "magisk --install-module /data/local/tmp/bigme-assistant-module.zip"'
+adb -s "$ADB_SERIAL" reboot
 ```
 
-After boot, verify:
+After boot, verify both packages:
 
 ```sh
 adb -s "$ADB_SERIAL" shell dumpsys package dev.local.b6userswitch
+adb -s "$ADB_SERIAL" shell pm path --user 10 dev.local.b6keyhome
 ```
 
-Look for `/system/priv-app/B6UserSwitch`, `usesNonSdkApi=true`, `PRIVILEGED`, and `android.permission.MANAGE_USERS: granted=true`.
-
-Disable the unused shortcut in each account from a root shell:
+Look for `/system/priv-app/B6UserSwitch`, `PRIVILEGED`, and grants for `MANAGE_USERS`, `REAL_GET_TASKS`, and `FORCE_STOP_PACKAGES`. From a root device shell, enable the settings app op for both users:
 
 ```sh
-pm disable --user 0 dev.local.b6userswitch/.ToOwner
-pm disable --user 10 dev.local.b6userswitch/.ToChild
+for user in 0 10; do
+  cmd appops set --user "$user" dev.local.b6userswitch WRITE_SETTINGS allow
+done
 ```
 
-Add one owner-home entry for `ToChild` and one child-home entry for `ToOwner` if they are not already present.
+Add **Bigme 助手** to both home screens. Rename the existing inkOS entry if it has a custom label. The APK package and Magisk module ID are unchanged.
 
 ## Checks
 
-1. From owner, launch the child entry and confirm current user 10.
-2. From child, launch the parent entry and confirm current user 0.
-3. Confirm the parent keyguard still requires its credential. The app must not unlock it.
-4. Check edge-back navigation after switching in both directions.
-5. Reboot and repeat the checks.
+1. Switch accounts in both directions and confirm the owner still needs its credential.
+2. In each user, verify the physical frontlight changes during the drag. Lock and wake the device and confirm the level is retained without changing the other user's settings.
+3. With USB ADB connected, check that the Wi-Fi switch reconnects to a saved network, including after deep sleep.
+4. Open different apps in both users. Switch to a child task and stop its app from the assistant. Confirm the owner's task is neither listed nor stopped.
 
 Read current user without changing it:
 
@@ -102,6 +88,8 @@ adb -s "$ADB_SERIAL" shell am get-current-user
 
 ## Upgrade and remove
 
-Reuse the signing key and increment both APK and module versions. Back up the existing module outside the active module directory. Replace its APK atomically and reboot; do not rewrite a mounted APK in place.
+Reuse the signing key. Increment the module version and the version of each changed APK. Follow the same deployment and app-op checks as above.
+
+If the old signing key is gone, remove the old module and reboot before following the first-deployment steps with a new key.
 
 See [recovery](recovery.md#disable-the-switch-module) to disable the module.

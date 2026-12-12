@@ -1,0 +1,3 @@
+# On the tested B6 firmware, /dev/lm3630a is the only xrz_device character device.
+allow priv_app xrz_device chr_file { open write ioctl }
+allowxperm priv_app xrz_device chr_file ioctl { 0x7901 0x7902 }

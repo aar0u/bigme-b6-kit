@@ -20,24 +20,22 @@ class KitTests(unittest.TestCase):
         )
         self.assertIn("PASS:", result.stdout)
 
-    def test_permission_boundary(self):
-        manifest = ET.parse(ROOT / "user-switch/AndroidManifest.xml").getroot()
-        permissions = {node.get(NS + "name") for node in manifest.findall("uses-permission")}
-        self.assertEqual(permissions, {"android.permission.MANAGE_USERS"})
-        self.assertFalse(manifest.findall(".//service"))
-        self.assertFalse(manifest.findall(".//receiver"))
-        app = manifest.find("application")
-        self.assertEqual(app.get(NS + "allowBackup"), "false")
-        for activity in app.findall("activity"):
-            self.assertEqual(activity.get(NS + "exported"), "false")
-        aliases = {node.get(NS + "name") for node in app.findall("activity-alias")}
-        self.assertEqual(aliases, {".ToChild", ".ToOwner"})
+    def test_apk_contracts(self):
+        assistant = ROOT / "bigme-assistant"
+        spec = importlib.util.spec_from_file_location("build_assistant", assistant / "build.py")
+        build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build)
+        build.check_permissions()
 
-        policy = ET.parse(
-            ROOT / "user-switch/module/system/etc/permissions/privapp-permissions-b6-user-switch.xml"
-        ).getroot().find("privapp-permissions")
-        self.assertEqual(policy.get("package"), manifest.get("package"))
-        self.assertEqual({node.get("name") for node in policy}, permissions)
+        app = ET.parse(assistant / "AndroidManifest.xml").getroot().find("application")
+        self.assertEqual(app.get(NS + "allowBackup"), "false")
+        entries = [(category.get(NS + "name"), node.get(NS + "name")) for node in app
+                   for category in node.findall("intent-filter/category")]
+        self.assertEqual(entries, [("android.intent.category.LAUNCHER", ".MainActivity")])
+
+        home = ET.parse(assistant / "KeyHomeManifest.xml").getroot()
+        categories = [node.get(NS + "name") for node in home.findall(".//intent-filter/category")]
+        self.assertEqual(categories, ["android.intent.category.INFO"])
 
     def test_whitelist_plan_preserves_backends(self):
         spec = importlib.util.spec_from_file_location("configure_child", ROOT / "scripts/configure-child.py")
