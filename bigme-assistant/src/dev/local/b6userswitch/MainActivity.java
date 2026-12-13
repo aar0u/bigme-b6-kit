@@ -2,10 +2,11 @@ package dev.local.b6userswitch;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.net.wifi.WifiManager;
@@ -26,7 +27,14 @@ public final class MainActivity extends Activity {
             finish();
             return;
         }
+        DialogUi.prepare(this);
         showMenu();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        finish();
     }
 
     @Override
@@ -35,15 +43,16 @@ public final class MainActivity extends Activity {
     }
 
     private void showMenu() {
-        LinearLayout menu = DialogUi.panel(this);
+        LinearLayout menu = DialogUi.list(this);
         WifiManager wifi = getSystemService(WifiManager.class);
         Switch network = new Switch(menu.getContext());
         network.setText("Wi-Fi");
-        network.setTextSize(18);
+        network.setTextSize(17);
         network.setTextColor(Color.BLACK);
-        network.setMinHeight(dp(56));
-        network.setPadding(dp(12), 0, dp(12), 0);
-        network.setBackground(shape(Color.WHITE, 4));
+        network.setMinHeight(dp(DialogUi.ROW_HEIGHT));
+        network.setPaddingRelative(dp(DialogUi.ROW_INSET), 0, dp(DialogUi.ROW_INSET), 0);
+        network.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        network.setBackground(DialogUi.rowBackground());
         network.setThumbTintList(null);
         network.setTrackTintList(null);
         GradientDrawable thumb = shape(Color.WHITE, 12);
@@ -63,6 +72,7 @@ public final class MainActivity extends Activity {
                 || wifi.getWifiState() == WifiManager.WIFI_STATE_ENABLING));
         network.setOnClickListener(view -> {
             boolean requested = network.isChecked();
+            network.jumpDrawablesToCurrentState();
             try {
                 if (wifi.setWifiEnabled(requested)) {
                     return;
@@ -71,18 +81,22 @@ public final class MainActivity extends Activity {
                 // Some firmware restricts Wi-Fi changes even for system apps.
             }
             network.setChecked(wifi.isWifiEnabled());
+            network.jumpDrawablesToCurrentState();
             notice(requested ? "无法打开 Wi-Fi。" : "无法关闭 Wi-Fi。");
         });
-        menu.addView(network);
+        DialogUi.addRow(menu, network);
 
-        Button light = addButton(menu, "亮度调节");
-        Button recent = addButton(menu, "最近任务");
-        Button home = addButton(menu, "回到桌面");
+        addButton(menu, "Wi-Fi 传书", android.R.drawable.ic_menu_upload)
+                .setOnClickListener(view -> openWifiImport());
+        Button light = addButton(menu, "亮度调节", android.R.drawable.ic_menu_day);
+        Button recent = addButton(menu, "最近任务", android.R.drawable.ic_menu_recent_history);
+        Button home = addButton(menu, "回到桌面", android.R.drawable.ic_menu_view);
         home.setOnClickListener(view -> {
             startActivity(new Intent(this, KeyHomeActivity.class));
             finish();
         });
-        Button switchAccount = addButton(menu, currentUser() == 0 ? "切换到儿童" : "切换到家长");
+        Button switchAccount = addButton(menu, currentUser() == 0 ? "切换到儿童" : "切换到家长",
+                android.R.drawable.ic_menu_myplaces);
         switchAccount.setOnClickListener(view -> switchUser());
 
         light.setOnClickListener(view -> FrontlightDialog.show(this));
@@ -90,27 +104,29 @@ public final class MainActivity extends Activity {
         DialogUi.show(this, getApplicationInfo().loadLabel(getPackageManager()), menu, false);
     }
 
-    private Button addButton(LinearLayout menu, String text) {
-        Button button = new Button(menu.getContext());
-        button.setText(text);
-        button.setTextSize(18);
-        button.setAllCaps(false);
-        button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        button.setMinHeight(dp(52));
-        button.setPadding(dp(12), 0, dp(12), 0);
-        int[][] states = {{android.R.attr.state_pressed}, {android.R.attr.state_focused}, {}};
-        StateListDrawable background = new StateListDrawable();
-        background.addState(states[0], shape(Color.BLACK, 4));
-        background.addState(states[1], shape(Color.BLACK, 4));
-        background.addState(states[2], shape(Color.WHITE, 4));
-        button.setBackgroundTintList(null);
-        button.setBackground(background);
-        button.setTextColor(new ColorStateList(states, new int[]{Color.WHITE, Color.WHITE, Color.BLACK}));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(8);
-        menu.addView(button, params);
+    private Button addButton(LinearLayout menu, String text, int iconId) {
+        Button button = DialogUi.action(this, text);
+        Drawable icon = getDrawable(iconId).mutate();
+        icon.setTint(Color.BLACK);
+        icon.setBounds(0, 0, dp(22), dp(22));
+        button.setCompoundDrawablesRelative(icon, null, null, null);
+        button.setCompoundDrawablePadding(dp(12));
+        DialogUi.addRow(menu, button);
         return button;
+    }
+
+    private void openWifiImport() {
+        Intent launch = getPackageManager().getLaunchIntentForPackage("com.ebook.wifitransferbook");
+        if (launch != null) {
+            try {
+                startActivity(launch);
+                finish();
+                return;
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                // The app can be unavailable for this user even when it is on the device.
+            }
+        }
+        notice("本账号无法打开 Wi-Fi 传书。");
     }
 
     private GradientDrawable shape(int fill, int radius) {

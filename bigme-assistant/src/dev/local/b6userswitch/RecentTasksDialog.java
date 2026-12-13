@@ -6,16 +6,15 @@ import android.app.TaskInfo;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.ColorMatrixColorFilter;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -65,7 +64,7 @@ final class RecentTasksDialog {
             }
             try {
                 ActivityInfo visible = packages.getActivityInfo(info.baseActivity, 0);
-                result.add(new Task(info.taskId, info.baseActivity, visible.applicationInfo.loadLabel(packages)));
+                result.add(new Task(info.taskId, info.baseActivity, visible.applicationInfo));
             } catch (PackageManager.NameNotFoundException unavailable) {
                 continue;
             }
@@ -74,8 +73,9 @@ final class RecentTasksDialog {
     }
 
     private void showList() throws IllegalAccessException {
-        LinearLayout rows = DialogUi.panel(activity);
-        ScrollView scroll = new ScrollView(rows.getContext());
+        LinearLayout rows = DialogUi.list(activity);
+        ScrollView scroll = new ScrollView(activity);
+        scroll.setOverScrollMode(ScrollView.OVER_SCROLL_NEVER);
         scroll.addView(rows);
         renderRows(rows);
         DialogUi.show(activity, "本账号的最近任务", scroll, true);
@@ -85,56 +85,59 @@ final class RecentTasksDialog {
         List<Task> tasks = ownTasks();
         rows.removeAllViews();
         if (tasks.isEmpty()) {
-            TextView empty = new TextView(rows.getContext());
+            TextView empty = new TextView(activity);
             empty.setText("没有可管理的任务。");
-            rows.addView(empty);
+            empty.setTextSize(16);
+            empty.setTextColor(Color.BLACK);
+            int padding = DialogUi.dp(activity, DialogUi.ROW_INSET);
+            empty.setPadding(padding, padding, padding, padding);
+            DialogUi.addRow(rows, empty);
             return false;
         }
+        PackageManager packages = activity.getPackageManager();
         for (Task task : tasks) {
-            LinearLayout row = new LinearLayout(rows.getContext());
+            LinearLayout row = new LinearLayout(activity);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            TextView name = new TextView(rows.getContext());
-            name.setText(task.name);
-            name.setTextSize(18);
-            name.setTextColor(Color.BLACK);
-            name.setMaxLines(2);
-            name.setEllipsize(TextUtils.TruncateAt.END);
-            row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-            addAction(row, true, "切换到 " + task.name, () -> runAction(task, false, rows));
-            addAction(row, false, "停止 " + task.name, () -> runAction(task, true, rows));
-            rows.addView(row);
+            CharSequence name = task.app.loadLabel(packages);
+            Button open = DialogUi.action(activity, name);
+            open.setContentDescription("切换到 " + name);
+            open.setMaxLines(2);
+            open.setEllipsize(TextUtils.TruncateAt.END);
+            Drawable appIcon = task.app.loadIcon(packages);
+            Drawable switchAction = actionIcon(switchIcon, android.R.drawable.ic_menu_view);
+            int iconSize = DialogUi.dp(activity, 22);
+            appIcon.setBounds(0, 0, iconSize, iconSize);
+            switchAction.setBounds(0, 0, iconSize, iconSize);
+            open.setCompoundDrawablesRelative(appIcon, null, switchAction, null);
+            open.setCompoundDrawablePadding(DialogUi.dp(activity, 10));
+            open.setOnClickListener(view -> runAction(task, false, rows));
+            row.addView(open, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+            ImageButton stop = new ImageButton(activity);
+            String stopLabel = "停止 " + name;
+            stop.setContentDescription(stopLabel);
+            stop.setTooltipText(stopLabel);
+            stop.setStateListAnimator(null);
+            stop.setBackgroundTintList(null);
+            stop.setBackground(DialogUi.rowBackground());
+            stop.setImageDrawable(actionIcon(stopIcon, android.R.drawable.ic_menu_close_clear_cancel));
+            stop.setOnClickListener(view -> runAction(task, true, rows));
+            int size = DialogUi.dp(activity, DialogUi.ROW_HEIGHT);
+            int padding = DialogUi.dp(activity, DialogUi.ROW_INSET);
+            stop.setPadding(padding, padding, padding, padding);
+            row.addView(stop, new LinearLayout.LayoutParams(size, size));
+            DialogUi.addRow(rows, row);
         }
         return true;
     }
 
-    private void addAction(LinearLayout row, boolean switchTask, String label, Runnable action) {
-        ImageButton button = new ImageButton(row.getContext());
-        button.setContentDescription(label);
-        button.setTooltipText(label);
-        int[][] states = {{android.R.attr.state_pressed}, {android.R.attr.state_focused}, {}};
-        StateListDrawable background = new StateListDrawable();
-        background.addState(states[0], new ColorDrawable(Color.BLACK));
-        background.addState(states[1], new ColorDrawable(Color.BLACK));
-        background.addState(states[2], new ColorDrawable(Color.WHITE));
-        button.setBackgroundTintList(null);
-        button.setBackground(background);
-        Drawable.ConstantState source = switchTask ? switchIcon : stopIcon;
+    private Drawable actionIcon(Drawable.ConstantState source, int fallback) {
         if (source != null) {
-            StateListDrawable icon = new StateListDrawable();
-            icon.addState(states[0], monochrome(source, 255));
-            icon.addState(states[1], monochrome(source, 255));
-            icon.addState(states[2], monochrome(source, 0));
-            button.setImageDrawable(icon);
-        } else {
-            button.setImageResource(switchTask ? android.R.drawable.ic_menu_view
-                    : android.R.drawable.ic_menu_close_clear_cancel);
-            button.setImageTintList(new ColorStateList(states, new int[]{Color.WHITE, Color.WHITE, Color.BLACK}));
+            return monochrome(source);
         }
-        button.setOnClickListener(view -> action.run());
-        int size = DialogUi.dp(row.getContext(), 48);
-        int padding = DialogUi.dp(row.getContext(), 12);
-        button.setPadding(padding, padding, padding, padding);
-        row.addView(button, new LinearLayout.LayoutParams(size, size));
+        Drawable icon = activity.getDrawable(fallback).mutate();
+        icon.setTint(Color.BLACK);
+        return icon;
     }
 
     private Drawable.ConstantState stockIcon(String pkg, String name) {
@@ -147,13 +150,13 @@ final class RecentTasksDialog {
         }
     }
 
-    private static Drawable monochrome(Drawable.ConstantState source, int ink) {
+    private static Drawable monochrome(Drawable.ConstantState source) {
         Drawable icon = source.newDrawable().mutate();
         // Drop the stock icons' opaque tiles while retaining the outlines.
         icon.setColorFilter(new ColorMatrixColorFilter(new float[]{
-                0, 0, 0, 0, ink,
-                0, 0, 0, 0, ink,
-                0, 0, 0, 0, ink,
+                0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0,
                 -255f / 196f, 0, 0, 1, 0
         }));
         return icon;
@@ -186,12 +189,12 @@ final class RecentTasksDialog {
     private static final class Task {
         final int id;
         final ComponentName component;
-        final CharSequence name;
+        final ApplicationInfo app;
 
-        Task(int id, ComponentName component, CharSequence name) {
+        Task(int id, ComponentName component, ApplicationInfo app) {
             this.id = id;
             this.component = component;
-            this.name = name;
+            this.app = app;
         }
     }
 }

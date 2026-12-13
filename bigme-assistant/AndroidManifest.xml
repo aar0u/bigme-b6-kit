@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dev.local.b6userswitch"
-    android:versionCode="19"
-    android:versionName="1.18">
+    android:versionCode="23"
+    android:versionName="1.22">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.MANAGE_USERS" />
     <uses-permission android:name="android.permission.REAL_GET_TASKS" />
@@ -14,6 +14,7 @@
     <queries>
         <package android:name="com.xrz.sys.control" />
         <package android:name="com.xrz.settings" />
+        <package android:name="com.ebook.wifitransferbook" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -28,6 +29,7 @@
         <activity
             android:name=".MainActivity"
             android:theme="@android:style/Theme.Material.Light.Dialog.Alert"
+            android:launchMode="singleTop"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true">

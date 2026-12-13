@@ -1,11 +1,12 @@
 # Bigme Assistant
 
-**Bigme 助手** exposes the same menu in owner user 0 and child user 10. Other users cannot open it. The switch button always targets the other supported user and does not unlock the owner. Legacy shortcuts still open this menu. The separate, permission-free B6 Home APK handles the child's fourth physical key and has no launcher icon.
+**Bigme 助手** exposes the same menu in owner user 0 and child user 10. Other users cannot open it. The switch button always targets the other supported user and does not unlock the owner. Legacy shortcuts still open this menu. Press a physical key assigned to the assistant again to close its current panel and return to the previous app. The separate, permission-free B6 Home APK handles the child's fourth physical key and has no launcher icon.
 
 - **亮度调节** previews cold and warm frontlight changes while dragging and saves each level to the current user when released.
 - **Wi-Fi** toggles the radio. It does not add networks, open Android Settings, or change sleep settings.
+- **Wi-Fi 传书** opens Bigme WiFi Import in the current user. Close the import screen when the transfer is done.
 - **回到桌面** opens the current user's Android Home from the menu.
-- **最近任务** uses two stock Bigme icons per row: overlapping windows to switch to the task and a circled × to stop its app. The list stays open after stopping an app unless no tasks remain. Stopping an app can interrupt its downloads and notifications. The list has no thumbnails or tasks from another user. Home and Wi-Fi Import are excluded.
+- **最近任务** shows the app icon and name in a divided list. Tap the name or overlapping windows to switch, or the separate circled × to stop the app. The list stays open after stopping an app unless no tasks remain. Stopping an app can interrupt its downloads and notifications. The list has no thumbnails or tasks from another user. Home and WiFi Import are excluded.
 
 The module allowlists `MANAGE_USERS`, `REAL_GET_TASKS`, and `FORCE_STOP_PACKAGES`. The app also declares `REORDER_TASKS`, Wi-Fi state permissions, and `WRITE_SETTINGS`. Intent extras cannot pick a user, task, or setting.
 
@@ -79,6 +80,7 @@ Add **Bigme 助手** to both home screens. Rename the existing inkOS entry if it
 2. In each user, verify the physical frontlight changes during the drag. Lock and wake the device and confirm the level is retained without changing the other user's settings.
 3. With USB ADB connected, check that the Wi-Fi switch reconnects to a saved network, including after deep sleep.
 4. Open different apps in both users. Switch to a child task and stop its app from the assistant. Confirm the owner's task is neither listed nor stopped.
+5. In the child account, while reading, press key 5 to open the assistant. Press key 5 again to return to the same book. Repeat with the recent-task panel open.
 
 Read current user without changing it:
 
