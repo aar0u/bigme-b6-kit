@@ -19,6 +19,16 @@
 | [原厂屏保修复](docs/restore-setup.md#屏保是独立的固件补丁) | 独立 Magisk 模块 `b6_native_screensaver`；仅用于已验证的 `Bigme_V1.020260923` 原厂框架，不随助手安装 |
 | [回滚与维护](docs/recovery.md) | 恢复桌面、停用模块和充电脚本 |
 
+## TXT 转 EPUB
+
+用 [脚本](scripts/txt-to-epub.py)把 TXT 转成带章节目录的 EPUB。不需要连接 B6，也不需要第三方 Python 库。
+
+```sh
+python3 scripts/txt-to-epub.py "小说.txt" "小说.epub"
+```
+
+默认按「第 1 章」「第一卷 第一章 标题」「卷二」「后记」等独立行分节。相邻的卷标题和章标题各有目录链接，但不会单独生成只有卷标题的一页。每行非空正文保留为一个段落。不修改 TXT，也不覆盖已有的 EPUB。非 UTF-8 的旧文本可用 `--encoding gb18030`；标题格式不同时，用 `--chapter-pattern` 指定整行匹配的正则。省略输出路径会在原文件旁生成同名 EPUB。转换不迁移 KOReader 的阅读进度或批注。
+
 ## 本地检查
 
 ```sh
