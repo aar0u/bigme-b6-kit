@@ -21,10 +21,11 @@ Start the profile in the background:
 adb -s "$ADB_SERIAL" shell am start-user -w 10
 ```
 
-Install or unhide the chosen apps for that user. The tested packages are in `config/child-apps.json`. Install the official inkOS APK only for the child:
+Install or unhide the chosen apps for that user. The tested packages are in `config/child-apps.json`. Install the official inkOS and KOReader APKs for the child:
 
 ```sh
 adb -s "$ADB_SERIAL" install --user 10 /path/to/official-inkos.apk
+adb -s "$ADB_SERIAL" install --user 10 /path/to/official-koreader-arm64.apk
 ```
 
 If `no_install_apps` is already active, this is expected to fail. Do not weaken the restriction permanently. For an adult-approved installation, keep the owner foreground, temporarily remove that restriction, install only the approved package, and restore the restriction even if installation fails.
@@ -49,7 +50,7 @@ The script:
 - Hides unapproved launchable packages only for the child.
 - Disables launcher activities, rather than whole packages, for listed backend packages.
 - Sets a working child input method.
-- Grants the native bookshelf and reader storage permissions.
+- Grants storage permissions to the native bookshelf, native reader and KOReader for the child only.
 - Applies per-user installation and account-management restrictions.
 
 It does not create a user, copy owner files, install packages, or change owner packages.
@@ -59,23 +60,15 @@ After configuring the app whitelist, configure the vendor keys using
 
 ## inkOS home
 
-Configure four home entries:
+Selecting inkOS as Android Home does not configure its contents. On a fresh child profile with inkOS v0.6, put [the child preset](../config/inkos-child-v0.6.json) in the child's `Download` folder. In inkOS, open Settings → Advanced → Backup & restore and restore that JSON. This replaces inkOS settings, so export the current settings before importing on an existing profile. Do not import the child preset on the owner profile.
 
-| Label | Component |
-| --- | --- |
-| 大我阅读器 | `com.xrz.ebook.shelf/ebook.xrz.company.ui.MainActivity` |
-| 微信读书 | `com.tencent.weread.eink/com.tencent.weread.LauncherActivity` |
-| 词典 | `com.socialnmobile.colordict/.activity.Main` |
-| Bigme 助手 | `dev.local.b6userswitch/.MainActivity` |
-
-Use a light theme, keep Android navigation available, lock home-item editing, and disable web/settings/contact search and unnecessary gesture actions.
+After restart, check for one light page with 大我阅读器, KOReader, 词典, and Bigme 助手, in that order. The preset locks home editing, keeps Android navigation and swipe-up for the app drawer, and disables web, Settings, and contact search.
 
 The original Bigme launcher generates recommended download entries. Hiding installed apps does not remove those placeholders. Disable its child launcher activities only after confirming that inkOS is the child's working Home; preserve the package's backend services.
 
 ## Storage
 
-The whitelist script grants storage permissions to the child's bookshelf and reader.
-Without them, the bookshelf can crash when scanning for books.
+The whitelist script grants the child's bookshelf and native reader storage permissions. Without them, the bookshelf can crash when scanning for books. It also enables KOReader's `MANAGE_EXTERNAL_STORAGE` app op for user 10. Without that permission, KOReader prompts to open Android Settings and can exit when the restricted profile blocks that screen. Do not expose Settings to grant it.
 
 For local transfers, open **WiFi Import** from the Bigme bookshelf in the child
 profile. On the same trusted Wi-Fi network, open the address shown on the B6 in
@@ -83,7 +76,7 @@ your browser. Close the import dialog when done. Both accounts imported and
 opened test files from their own `Books` directories (`/data/media/0/Books` and
 `/data/media/10/Books`). The file manager remains blocked in the child profile.
 
-WeRead needs its own child login. Child dictionaries and books may need separate setup. Vendor applications can have their own storage behavior; verify isolation before placing sensitive owner files on a shared device.
+Restore `dict/` (ColorDict) and `Books/` separately under `/data/media/10/` for the child and `/data/media/0/` for the owner. Do not copy owner files into child storage. Setting the KOReader home directory to `Books` does not restrict browsing within the child's shared storage.
 
 ## Acceptance checks
 

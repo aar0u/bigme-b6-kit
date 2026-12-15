@@ -15,9 +15,12 @@
 | [充电限制](docs/charging.md) | 80% 暂停充电，75% 恢复 |
 | [Bigme 助手](docs/account-switch.md) | 切换账号、调节冷暖前光、开关 Wi-Fi、回桌面、管理本账号最近任务 |
 | [儿童账号](docs/child-profile.md) | Android 原生限制用户、应用白名单、inkOS 桌面、Wi-Fi 导书 |
-| [儿童按键](docs/child-input.md) | 1 大我书架、2 微信读书、3 词典、4 回桌面、5 助手；从屏幕边缘滑动返回 |
+| [儿童按键](docs/child-input.md) | 1 大我书架、2 KOReader、3 词典、4 回桌面、5 助手；从屏幕边缘滑动返回 |
+| [E Ink 应用策略](docs/eink-policy.md) | 区分当前档位和保存值；恢复或删除单个 App 的策略 |
 | [原厂屏保修复](docs/restore-setup.md#屏保是独立的固件补丁) | 独立 Magisk 模块 `b6_native_screensaver`；仅用于已验证的 `Bigme_V1.020260923` 原厂框架，不随助手安装 |
 | [回滚与维护](docs/recovery.md) | 恢复桌面、停用模块和充电脚本 |
+
+[机主阅读配置](reader-setup/README.md)包含 KOReader 初始化、字体下载和 MiXplorer 导入。
 
 ## TXT 转 EPUB
 
@@ -41,4 +44,4 @@ python3 -m unittest discover -s tests -v
 
 用仓库和常规构建工具即可重新生成两个模块，不必复制 `backups/` 或 `build/`。参见[助手构建说明](docs/account-switch.md#build)和[屏保构建说明](docs/restore-setup.md#从源码构建深睡修复包)。助手初装可生成新签名；覆盖升级需要原签名。如需公开仓库，先确认厂商允许再分发其中的原厂 JAR。
 
-第三方软件请从官方渠道获取：[Magisk](https://github.com/topjohnwu/Magisk)、[inkOS](https://github.com/gezimos/inkOS)（实测官方 v0.6）。仓库尚未选定许可证。
+第三方软件请从官方渠道获取。下载 APK 时用 24 个并行 HTTP Range 分段，合并后校验发布方提供的哈希，并验证 APK 签名。常用来源：[Magisk](https://github.com/topjohnwu/Magisk)、[inkOS](https://github.com/gezimos/inkOS)（实测官方 v0.6）。仓库尚未选定许可证。

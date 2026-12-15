@@ -27,7 +27,7 @@
   "system_settings": {
     "menu_0_func": "0",
     "menu_1_func": "1",
-    "menu_1_user_app": "com.tencent.weread.eink",
+    "menu_1_user_app": "org.koreader.launcher",
     "menu_2_func": "1",
     "menu_2_user_app": "com.socialnmobile.colordict",
     "menu_3_func": "1",

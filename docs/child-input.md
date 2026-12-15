@@ -7,7 +7,7 @@ not a supported Home action in the child profile.
 | Physical key | Child mapping |
 | --- | --- |
 | 1 | Bigme bookshelf |
-| 2 | WeRead |
+| 2 | KOReader |
 | 3 | Dictionary |
 | 4 | B6 Home (inkOS) |
 | 5 | Bigme Assistant menu |

@@ -1,0 +1,432 @@
+{
+  "title": "MiXplorer",
+  "package": "com.mixplorer",
+  "date": "2026/12/12 17:48:29",
+  "type": 0,
+  "db": {
+    "uris": [
+      {
+        "pid": 14,
+        "uri": "/data/user/0/com.mixplorer/home",
+        "title": "Home",
+        "user": "",
+        "secret": "",
+        "properties": "##xL7YQRe8Wuw9DS6BoJZHZA"
+      },
+      {
+        "pid": 14,
+        "uri": "/storage/emulated/0",
+        "title": "Internal storage",
+        "user": "",
+        "secret": "",
+        "properties": "##xL7YQRe8Wuw9DS6BoJZHZA"
+      },
+      {
+        "pid": 14,
+        "uri": "/",
+        "title": "Root",
+        "user": "",
+        "secret": "",
+        "properties": "##xL7YQRe8Wuw9DS6BoJZHZA"
+      },
+      {
+        "pid": 14,
+        "uri": "/storage/emulated/0/Download",
+        "title": "Download",
+        "user": "",
+        "secret": "",
+        "properties": "##tO3CEoxnG65mZ7odfhqCgFFn4GS7zhXxZe7fHgVqKWY"
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/audio",
+        "title": "Audio",
+        "user": "",
+        "secret": "",
+        "properties": "##gIH-lBzxohWsd61muQy2XQ"
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/video",
+        "title": "Video",
+        "user": "",
+        "secret": "",
+        "properties": "##z0rKO81x9fiCqDFzLQ66EQ"
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/image",
+        "title": "Image",
+        "user": "",
+        "secret": "",
+        "properties": "##KS1-JwH8jetW5yxGx-hxcg"
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/apk",
+        "title": "APK",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/archive",
+        "title": "Archive",
+        "user": "",
+        "secret": "",
+        "properties": "##xL7YQRe8Wuw9DS6BoJZHZA"
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/document",
+        "title": "Document",
+        "user": "",
+        "secret": "",
+        "properties": "##dsvN3oaVPzj5n_QK5y10aL9XeLlFDDAcVMOUXSrxPws"
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/app",
+        "title": "App",
+        "user": "",
+        "secret": "",
+        "properties": "##D5klGKszKtdzXeOYwPCFBOOZNbmUN456GoDGxAtNIVo"
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/all",
+        "title": "All Files",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/recent",
+        "title": "Recent",
+        "user": "",
+        "secret": "",
+        "properties": "##B947I4ZQkTXHrIuqq9r2EcHNKcE5MOhKvxEGDJFgBMM"
+      },
+      {
+        "pid": 14,
+        "uri": "content://mix/trash",
+        "title": "Recycle bin",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 8,
+        "uri": "/storage/emulated/0",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 8,
+        "uri": "/data/user/0/com.mixplorer/home",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 8,
+        "uri": "content://mix/app",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 8,
+        "uri": "/",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 8,
+        "uri": "/storage/emulated/0/Download",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 8,
+        "uri": "/storage/emulated/0/ebookfont",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": ""
+      },
+      {
+        "pid": 2,
+        "uri": "/data/user/0/com.mixplorer/home",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=6\nsort_group_parents=false\nsort_sections=true"
+      },
+      {
+        "pid": 2,
+        "uri": "/storage/emulated/0",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=0\nsort_sections=false"
+      },
+      {
+        "pid": 2,
+        "uri": "/",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=0\nsort_sections=false"
+      },
+      {
+        "pid": 2,
+        "uri": "/storage/emulated/0/Download",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=4\nsort_group_parents=false\nsort_folders_first=false\nsort_files_first=false\nsort_dot_files_first=false\nsort_sections=true\nsort_recursive=false"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/audio",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=4\nsort_sections=false\nsort_group_albums=true\nsort_group_parents=false"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/video",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=4\nsort_sections=false\nsort_group_parents=false"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/image",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=4\nsort_sections=false\nsort_group_parents=true"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/apk",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort_sections=false\nsort_group_parents=false"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/archive",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=6\nsort_sections=false\nsort_group_parents=false"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/document",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=4\nsort_sections=false\nsort_group_parents=false"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/app",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=4\nsort_sections=true"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/all",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=4\nsort_sections=true"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/recent",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=4\nsort_dot_files_first=false\nsort_folders_first=false\nsort_sections=true"
+      },
+      {
+        "pid": 2,
+        "uri": "content://mix/trash",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "sort=8"
+      },
+      {
+        "pid": 1,
+        "uri": "/data/user/0/com.mixplorer/home",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=1\nwidth=374"
+      },
+      {
+        "pid": 1,
+        "uri": "/storage/emulated/0",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=1"
+      },
+      {
+        "pid": 1,
+        "uri": "/",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=5"
+      },
+      {
+        "pid": 1,
+        "uri": "content://mix/video",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=4"
+      },
+      {
+        "pid": 1,
+        "uri": "content://mix/image",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=4"
+      },
+      {
+        "pid": 1,
+        "uri": "content://mix/apk",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=3"
+      },
+      {
+        "pid": 1,
+        "uri": "content://mix/document",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=4"
+      },
+      {
+        "pid": 1,
+        "uri": "content://mix/app",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=3"
+      },
+      {
+        "pid": 1,
+        "uri": "content://mix/all",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=5"
+      },
+      {
+        "pid": 1,
+        "uri": "content://mix/recent",
+        "title": "",
+        "user": "",
+        "secret": "",
+        "properties": "view=5"
+      }
+    ],
+    "packages": []
+  },
+  "pref": {
+    "main": {
+      "folders_app_icon": "",
+      "custom_key_AGREE_PRIVACY": "true",
+      "custom_key_CHROMA": "xxxxx",
+      "custom_key_QUERY_PKG_LIST_REM_KEY": "1",
+      "animations": false,
+      "transition_by_scroll": false
+    },
+    "skins": {},
+    "servers": {},
+    "home": [
+      {
+        "p": "/data/user/0/com.mixplorer/home/Internal storage.lnk",
+        "l": "/storage/emulated/0",
+        "n": "Internal storage",
+        "d": true
+      },
+      {
+        "p": "/data/user/0/com.mixplorer/home/Data‎.lnk",
+        "l": "/storage/emulated/0/Android/data‎",
+        "n": "Data‎",
+        "d": true
+      },
+      {
+        "p": "/data/user/0/com.mixplorer/home/Download.lnk",
+        "l": "/storage/emulated/0/Download",
+        "n": "Download",
+        "d": true
+      },
+      {
+        "p": "/data/user/0/com.mixplorer/home/Image.lnk",
+        "l": "content://mix/image",
+        "n": "Image",
+        "d": true
+      },
+      {
+        "p": "/data/user/0/com.mixplorer/home/Recent.lnk",
+        "l": "content://mix/recent",
+        "n": "Recent",
+        "d": true
+      },
+      {
+        "p": "/data/user/0/com.mixplorer/home/Video.lnk",
+        "l": "content://mix/video",
+        "n": "Video",
+        "d": true
+      },
+      {
+        "p": "/data/user/0/com.mixplorer/home/Audio.lnk",
+        "l": "content://mix/audio",
+        "n": "Audio",
+        "d": true
+      },
+      {
+        "p": "/data/user/0/com.mixplorer/home/Document.lnk",
+        "l": "content://mix/document",
+        "n": "Document",
+        "d": true
+      },
+      {
+        "p": "/data/user/0/com.mixplorer/home/App.lnk",
+        "l": "content://mix/app",
+        "n": "App",
+        "d": true
+      }
+    ]
+  },
+  "note": "Restore in MiXplorer: import this settings file first, then MiXplorer-B6-Ink.mit. Android and E Ink Center settings are not included."
+}

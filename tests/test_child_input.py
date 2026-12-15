@@ -32,6 +32,9 @@ class ChildInputTests(unittest.TestCase):
                 "pm disable --user 10 com.xrz.settings/" + activity
             ) < unhide for activity in config["activities"]
         ))
+        self.assertIn("settings --user 10 put system menu_1_user_app org.koreader.launcher", commands)
+        allowlist = json.loads((ROOT / "config/child-apps.json").read_text())["allowed_apps"]
+        self.assertIn(config["system_settings"]["menu_1_user_app"], allowlist)
         self.assertIn("settings --user 10 put system menu_3_func 1", commands)
         self.assertIn("settings --user 10 put system menu_3_user_app dev.local.b6keyhome", commands)
         self.assertIn("settings --user 10 put system menu_4_func 1", commands)

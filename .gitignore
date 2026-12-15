@@ -4,13 +4,6 @@ __pycache__/
 .DS_Store
 .env
 .env.*
-*.apk
 *.img
 *.bin
-*.jks
-*.p12
 *.keystore
-signing-password
-backups/
-captures/
-logs/

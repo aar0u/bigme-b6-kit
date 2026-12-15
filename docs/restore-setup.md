@@ -20,20 +20,27 @@
 
 ## 重建顺序
 
-1. 在设备上设置机主 PIN 或密码并保管好。先用 USB 检查；可选[无线 ADB](adb.md)。不要故意关闭唯一的 ADB 链路，也不要改原厂深度休眠的 Wi-Fi 和飞行模式设置。
-2. 按[儿童账号](child-profile.md)创建原生限制用户，准备官方 inkOS、书架、WiFi Import、微信读书和词典。儿童登录、词库和书籍单独恢复，不复制机主私有数据。
+1. 先用 USB 检查；可选[无线 ADB](adb.md)。机主在设备上设置并保管 PIN 或密码。可以先创建和配置限制用户，但机主凭据未设置时，不能防止儿童切回机主账号。恢复期间若息屏会断开无线 ADB，可临时延长机主的息屏时间，完成后改回原值。不改原厂深度休眠的 Wi-Fi 和飞行模式设置。
+2. 按[儿童账号](child-profile.md)创建限制用户并安装官方 inkOS 和 KOReader。同固件恢复出厂后，书架、WiFi Import 和 ColorDict 仍在。
 3. 按[Bigme 助手](account-switch.md)构建签名包，通过 Magisk 安装并重启。核对版本、两只 APK、两个用户的 `WRITE_SETTINGS` 和前光策略。
-4. 回机主账号预览并应用儿童白名单，按儿童账号手册设置 inkOS 并逐项验收。切到儿童账号后，按[儿童按键](child-input.md)配置并保留回滚 JSON。
+4. 在机主账号预览并应用儿童白名单。切到儿童账号后，[导入 inkOS 桌面预设](child-profile.md#inkos-home)并核对四个入口，再[配置按键](child-input.md)并保留回滚 JSON。
 5. 重启后实按 1 到 5 键。打开词典后按 5、再按 4，确认中间不显示词典就回到 inkOS。确认最近任务不列其他账号的应用，停掉最后一个会退出。若按键没响应，按儿童按键文档初始化后台组件，不要开启 Settings。
 6. [充电限制](charging.md)单独恢复。先确认 MediaTek 充电节点的行为，没有别的控制脚本，再装 80% 停、75% 恢复的脚本。
-7. 屏保放到最后，按下一节单独处理。用实体屏幕观察两边账号的息屏、唤醒和前台恢复；不要把日志或截图当作墨水屏实际刷新成功的证明。
+7. 恢复[机主阅读配置](../reader-setup/README.md)。书籍和词库按[账号分别恢复](child-profile.md#storage)。
+8. 屏保放到最后，按下一节单独处理。用实体屏幕观察两边账号的息屏、唤醒和前台恢复；不要把日志或截图当作墨水屏实际刷新成功的证明。
+
+## 恢复出厂后检查 Magisk
+
+实测此固件通过系统恢复出厂后，修改过的 boot 和 Magisk 31.1 守护进程还在，但管理器、Shell 授权、`/data/adb/magisk`、模块和固定 ADB 端口都需恢复。先安装相同版本的官方管理器，由机主授权 Shell，用 `/debug_ramdisk/su -c id` 验证。重启前 `su` 可能不在 Shell 的 `PATH` 中。
+
+`magisk --install-module` 报 `Incomplete Magisk install` 时，先检查 `/data/adb/magisk` 是否缺失。如果守护进程仍工作且只是运行文件缺失，用同版本同架构官方 APK 内的 `app_functions.sh` 中的 `fix_env` 补齐运行文件，然后运行 `env_check '31.1' 31100` 核对。`fix_env` 会替换目标目录内容，只对已确认缺失的目录使用这条恢复路径。不需要刷 boot。修复后恢复持久 ADB 端口和模块，再重启验证。
 
 ## 屏保是独立的固件补丁
 
 独立模块 `b6_native_screensaver` 替换一份框架 JAR：原厂屏保按当前账号启动，唤醒关闭同一账号的屏保。新版还会在启动儿童屏保前纠正一项会导致深睡崩溃的设置。不随助手安装。
 
 - 仅适用于 `Bigme_V1.020260923`。原厂 `/system/framework/services.jar` 的 SHA-256 为 `1aeebf91bc59e25c5b45b1b76846e2690f72c439e84eb78508db77f1ea716cdb`；原屏保补丁为 `e6430e6759d5b278731c1c69b527736f42a54eb7540bd6424c2d42b5bb24c19d`；深睡修复版为 `ec6d2c77c59dde9891904360aaa1e8500610ae02b12dd27bbceba0e219ed54dc`。不匹配就停，不手工改哈希绕过。
-- 首次恢复时，先确认 USB ADB 等恢复通道可用，用 Magisk 安装构建生成的 `b6-rollback-to-accepted-check.zip`。诊断包的试用和回退都是已验收的原屏保补丁。不要确认诊断试用；等 75 秒超时并再次重启，检查模块有 `rolled-back` 标记、框架哈希是原屏保补丁值、ADB 可用。
+- 优先确认 USB ADB 等独立恢复通道。同固件也实测过用持久 Wi‑Fi ADB 完成诊断回退并重连；只有 Wi‑Fi 时，请让人在设备旁等候，不要只靠远程连接。用 Magisk 安装 `b6-rollback-to-accepted-check.zip`。诊断包的试用和回退都是已验收的原屏保补丁。不要确认诊断试用；等 75 秒超时并再次重启，检查 `rolled-back`、原屏保补丁哈希和 ADB 重连。诊断没通过就不要装正式包。
 - 诊断通过后，用 Magisk 安装同一模块的 `b6-child-screensaver-policy-update.zip`，重启后有 600 秒确认窗口。超时会重启并恢复原屏保补丁；不会叠装模块。更新前确认暂存模块没有旧的 `accepted`、`armed`、`expired`、`rolled-back` 或 `disable`。不要直接覆盖 `/system/framework`。
 - 核对已启动的框架哈希，确认原厂屏保能正常启停、实体屏能恢复。深睡修复版还要验证儿童息屏至少 90 秒、Wi-Fi 先关闭再恢复、唤醒回原应用。通过后才以 root 在 `/data/adb/modules/b6_native_screensaver/` 内把本次启动的 `armed` 原子改名为 `accepted`。确认 `armed` 等于本次 `/proc/sys/kernel/random/boot_id` 且不存在 `expired` 或 `disable`。到期不确认就让它回滚，不预先创建 `accepted`。
 - 要停用时用 Magisk 的模块开关，重启并核对原厂 JAR 哈希。不要手动启动原厂 `ScreenSaveActivity` 来补救；它可能不走正常的退出流程。

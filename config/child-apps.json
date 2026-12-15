@@ -8,7 +8,7 @@
   "allowed_apps": [
     "com.xrz.ebook.shelf",
     "com.ebook.wifitransferbook",
-    "com.tencent.weread.eink",
+    "org.koreader.launcher",
     "com.socialnmobile.colordict",
     "dev.local.b6userswitch"
   ],

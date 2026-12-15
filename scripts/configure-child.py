@@ -72,9 +72,8 @@ def main():
         line.removeprefix("package:")
         for line in shell(f"pm list packages --user {args.user}").splitlines()
     }
-    required = set(config["allowed_apps"]) | {
-        config["launcher"], config["reader_backend"], config["input_method"].split("/", 1)[0]
-    }
+    expected = set(config["allowed_apps"]) | {config["launcher"]}
+    required = expected | {config["reader_backend"], config["input_method"].split("/", 1)[0]}
     if not required <= installed:
         raise SystemExit("Install or unhide the required child apps first: " + ", ".join(sorted(required - installed)))
     if config["gesture_overlay"] not in shell(f"cmd overlay list --user {args.user}"):
@@ -89,6 +88,7 @@ def main():
         for permission in ("READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"):
             actions.append(f"pm grant --user {args.user} {package} android.permission.{permission}")
     actions += [
+        f"cmd appops set --user {args.user} --uid org.koreader.launcher MANAGE_EXTERNAL_STORAGE allow",
         f"settings --user {args.user} put system SlideBackEnable 1",
         f"cmd overlay enable-exclusive --user {args.user} --category {shlex.quote(config['gesture_overlay'])}",
         f"settings --user {args.user} put secure user_setup_complete 1",
@@ -105,7 +105,6 @@ def main():
     for action in actions:
         shell(action, root=True)
     remaining = {component.split("/", 1)[0] for component in activities()}
-    expected = set(config["allowed_apps"]) | {config["launcher"]}
     if remaining != expected:
         raise SystemExit(f"Child launcher verification failed: unexpected {sorted(remaining - expected)}; "
                          f"missing {sorted(expected - remaining)}")

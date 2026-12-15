@@ -4,7 +4,7 @@
 
 - **亮度调节** previews cold and warm frontlight changes while dragging and saves each level to the current user when released.
 - **Wi-Fi** toggles the radio. It does not add networks, open Android Settings, or change sleep settings.
-- **Wi-Fi 传书** opens Bigme WiFi Import in the current user. Close the import screen when the transfer is done.
+- **Wi-Fi 传书** opens Bigme WiFi Import for the current user. Both users share TCP port `58888`. To avoid `Address already in use`, finish the transfer and close WiFi Import before switching users. The assistant does not stop another user's transfer.
 - **回到桌面** opens the current user's Android Home from the menu.
 - **最近任务** shows the app icon and name in a divided list. Tap the name or overlapping windows to switch, or the separate circled × to stop the app. The list stays open after stopping an app unless no tasks remain. Stopping an app can interrupt its downloads and notifications. The list has no thumbnails or tasks from another user. Home and WiFi Import are excluded.
 
