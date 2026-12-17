@@ -2,7 +2,7 @@
 
 **Bigme 助手** exposes the same menu in owner user 0 and child user 10. Other users cannot open it. The switch button always targets the other supported user and does not unlock the owner. Legacy shortcuts still open this menu. Press a physical key assigned to the assistant again to close its current panel and return to the previous app. The separate, permission-free B6 Home APK handles the child's fourth physical key and has no launcher icon.
 
-- **亮度调节** previews cold and warm frontlight changes while dragging and saves each level to the current user when released.
+- **亮度调节** previews frontlight changes while dragging and saves on release. Use `−` or `+` beside either slider to change that light by one level and save immediately for the current user.
 - **Wi-Fi** toggles the radio. It does not add networks, open Android Settings, or change sleep settings.
 - **Wi-Fi 传书** opens Bigme WiFi Import for the current user. Both users share TCP port `58888`. To avoid `Address already in use`, finish the transfer and close WiFi Import before switching users. The assistant does not stop another user's transfer.
 - **回到桌面** opens the current user's Android Home from the menu.

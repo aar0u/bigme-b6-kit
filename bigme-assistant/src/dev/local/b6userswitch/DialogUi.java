@@ -84,6 +84,10 @@ final class DialogUi {
     }
 
     static void show(Activity activity, CharSequence title, View content, boolean done) {
+        show(activity, title, content, done, 296);
+    }
+
+    static void show(Activity activity, CharSequence title, View content, boolean done, int widthDp) {
         LinearLayout frame = list(activity);
         int radius = dp(activity, 10);
         int stroke = dp(activity, 1);
@@ -125,7 +129,7 @@ final class DialogUi {
         activity.setTitle(title);
         activity.setContentView(frame);
         int maxWidth = activity.getResources().getDisplayMetrics().widthPixels - dp(activity, 32);
-        activity.getWindow().setLayout(Math.min(dp(activity, 296), maxWidth), LayoutParams.WRAP_CONTENT);
+        activity.getWindow().setLayout(Math.min(dp(activity, widthDp), maxWidth), LayoutParams.WRAP_CONTENT);
     }
 
     static int dp(Context context, int size) {

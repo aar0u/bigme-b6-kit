@@ -3,10 +3,18 @@ package dev.local.b6userswitch;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.ClipDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.provider.Settings;
+import android.view.Gravity;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -21,6 +29,11 @@ final class FrontlightDialog {
         138, 144, 150, 156, 162, 168, 174, 180, 188, 192, 198, 204, 206, 208,
         210, 212, 214, 216, 218, 220, 222
     };
+    private static final ColorStateList CONTROL_FILL = new ColorStateList(
+            new int[][]{{android.R.attr.state_pressed}, {android.R.attr.state_focused}, {}},
+            new int[]{0xffdddddd, 0xffdddddd, Color.WHITE});
+    private static final ColorStateList BUTTON_INK = new ColorStateList(
+            new int[][]{{-android.R.attr.state_enabled}, {}}, new int[]{0xff757575, Color.BLACK});
     private final Activity activity;
     private Object frontlight;
     private Method cold;
@@ -48,73 +61,142 @@ final class FrontlightDialog {
         LinearLayout panel = DialogUi.panel(activity);
         controls.addSlider(panel, "冷光", "screen_brightness_cold", 210, controls.cold);
         controls.addSlider(panel, "暖光", "screen_brightness_warm", 0, controls.warm);
-        DialogUi.show(activity, "亮度调节", panel, true);
+        DialogUi.show(activity, "亮度调节", panel, true, 368);
     }
 
     private void addSlider(LinearLayout panel, String name, String key, int fallback, Method setter) {
         Context context = panel.getContext();
         int level = closestLevel(Settings.System.getInt(activity.getContentResolver(), key, fallback));
         TextView title = new TextView(context);
-        title.setTextSize(18);
-        title.setText(name + " " + level);
+        title.setTextSize(16);
+        title.setTextColor(Color.BLACK);
+        title.setText(name);
         panel.addView(title);
         SeekBar slider = new SeekBar(context);
         slider.setContentDescription(name);
         slider.setMinimumHeight(dp(context, 56));
         slider.setPadding(dp(context, 18), 0, dp(context, 18), 0);
-        StateListDrawable thumb = new StateListDrawable();
-        thumb.addState(new int[]{android.R.attr.state_pressed}, knob(context, 0xffdddddd));
-        thumb.addState(new int[]{android.R.attr.state_focused}, knob(context, 0xffdddddd));
-        thumb.addState(new int[0], knob(context, Color.WHITE));
+        LevelThumb thumb = new LevelThumb(context, level);
         slider.setThumbTintList(null);
         slider.setThumb(thumb);
         slider.setSplitTrack(false);
-        slider.setProgressTintList(ColorStateList.valueOf(Color.BLACK));
-        slider.setProgressBackgroundTintList(ColorStateList.valueOf(0xffbdbdbd));
+        slider.setProgressTintList(null);
+        slider.setProgressBackgroundTintList(null);
+        slider.setProgressDrawable(track(context));
         slider.setMax(LEVELS.length - 1);
         slider.setProgress(level);
+        Button minus = stepButton(context, "−", "降低" + name + "一档");
+        Button plus = stepButton(context, "+", "提高" + name + "一档");
+        minus.setEnabled(level > 0);
+        plus.setEnabled(level < slider.getMax());
+        minus.setOnClickListener(view -> slider.incrementProgressBy(-1));
+        plus.setOnClickListener(view -> slider.incrementProgressBy(1));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             private boolean dragging;
-            private boolean changed;
-            private boolean applied;
+            private Boolean pendingPreviewApplied;
 
             @Override
             public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
-                if (!fromUser) {
-                    return;
-                }
-                title.setText(name + " " + progress);
-                applied = preview(setter, LEVELS[progress]);
-                changed = dragging;
-                if (!dragging) {
-                    save(key, LEVELS[progress], applied);
+                thumb.setPosition(progress);
+                minus.setEnabled(progress > 0);
+                plus.setEnabled(progress < bar.getMax());
+                int value = LEVELS[progress];
+                boolean applied = preview(setter, value);
+                if (dragging && fromUser) {
+                    pendingPreviewApplied = applied;
+                } else {
+                    pendingPreviewApplied = null;
+                    save(key, value, applied);
                 }
             }
 
             @Override
             public void onStartTrackingTouch(SeekBar bar) {
                 dragging = true;
-                changed = false;
+                pendingPreviewApplied = null;
             }
 
             @Override
             public void onStopTrackingTouch(SeekBar bar) {
                 dragging = false;
-                if (changed) {
-                    save(key, LEVELS[bar.getProgress()], applied);
+                if (pendingPreviewApplied != null) {
+                    save(key, LEVELS[bar.getProgress()], pendingPreviewApplied);
+                    pendingPreviewApplied = null;
                 }
             }
         });
-        panel.addView(slider);
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int buttonSize = dp(context, DialogUi.ROW_HEIGHT);
+        row.addView(minus, new LinearLayout.LayoutParams(buttonSize, buttonSize));
+        row.addView(slider, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(plus, new LinearLayout.LayoutParams(buttonSize, buttonSize));
+        panel.addView(row);
     }
 
-    private static GradientDrawable knob(Context context, int color) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setShape(GradientDrawable.OVAL);
-        drawable.setSize(dp(context, 32), dp(context, 32));
-        drawable.setStroke(dp(context, 2), Color.BLACK);
-        drawable.setColor(color);
-        return drawable;
+    private static Button stepButton(Context context, String text, String description) {
+        Button button = DialogUi.action(context, text);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(0, 0, 0, 0);
+        button.setTextSize(22);
+        button.setTextColor(BUTTON_INK);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setStroke(dp(context, 2), BUTTON_INK);
+        circle.setColor(CONTROL_FILL);
+        button.setBackground(new InsetDrawable(circle, dp(context, 10)));
+        button.setContentDescription(description);
+        return button;
+    }
+
+    private static Drawable track(Context context) {
+        int thickness = dp(context, 8);
+        GradientDrawable outline = new GradientDrawable();
+        outline.setColor(Color.WHITE);
+        outline.setCornerRadius(thickness / 2f);
+        outline.setStroke(dp(context, 2), Color.BLACK);
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(Color.BLACK);
+        fill.setCornerRadius(thickness / 2f);
+        LayerDrawable track = new LayerDrawable(new Drawable[]{
+                outline, new ClipDrawable(fill, Gravity.START, ClipDrawable.HORIZONTAL)});
+        track.setId(0, android.R.id.background);
+        track.setId(1, android.R.id.progress);
+        for (int i = 0; i < track.getNumberOfLayers(); i++) {
+            track.setLayerHeight(i, thickness);
+            track.setLayerGravity(i, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL);
+        }
+        return track;
+    }
+
+    private static final class LevelThumb extends GradientDrawable {
+        private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float baselineOffset;
+        private String label;
+
+        LevelThumb(Context context, int position) {
+            setShape(OVAL);
+            setSize(dp(context, 32), dp(context, 32));
+            setStroke(dp(context, 2), Color.BLACK);
+            setColor(CONTROL_FILL);
+            text.setColor(Color.BLACK);
+            text.setTypeface(Typeface.DEFAULT_BOLD);
+            text.setTextAlign(Paint.Align.CENTER);
+            text.setTextSize(dp(context, 16));
+            baselineOffset = -(text.ascent() + text.descent()) / 2f;
+            setPosition(position);
+        }
+
+        void setPosition(int position) {
+            label = Integer.toString(position);
+            invalidateSelf();
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            super.draw(canvas);
+            canvas.drawText(label, getBounds().exactCenterX(), getBounds().exactCenterY() + baselineOffset, text);
+        }
     }
 
     private static int closestLevel(int value) {
