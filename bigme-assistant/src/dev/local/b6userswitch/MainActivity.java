@@ -12,6 +12,7 @@ import android.graphics.drawable.StateListDrawable;
 import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Process;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -82,7 +83,14 @@ public final class MainActivity extends Activity {
             }
             network.setChecked(wifi.isWifiEnabled());
             network.jumpDrawablesToCurrentState();
-            notice(requested ? "无法打开 Wi-Fi。" : "无法关闭 Wi-Fi。");
+            if (Settings.Global.getInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0) {
+                notice("飞行模式下，请使用系统的 Wi-Fi 开关。");
+                if (openSystemWifi()) {
+                    finish();
+                }
+            } else {
+                notice(requested ? "无法打开 Wi-Fi。" : "无法关闭 Wi-Fi。");
+            }
         });
         DialogUi.addRow(menu, network);
 
@@ -113,6 +121,21 @@ public final class MainActivity extends Activity {
         button.setCompoundDrawablePadding(dp(12));
         DialogUi.addRow(menu, button);
         return button;
+    }
+
+    private boolean openSystemWifi() {
+        if (currentUser() != 0) {
+            return false;
+        }
+        try {
+            // Keep Settings out of the assistant task so its shortcut always reopens the menu.
+            startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS)
+                    .setPackage("com.android.settings")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            return false;
+        }
     }
 
     private void openWifiImport() {
