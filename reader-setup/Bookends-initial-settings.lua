@@ -1,0 +1,21 @@
+return {
+    ["enabled"] = true,
+    ["disable_auto_refresh"] = true,
+    ["stock_bar_disabled"] = true,
+    ["font_face"] = "NotoSans-Regular.ttf",
+    ["font_size"] = 14,
+    ["pos_tl"] = { ["lines"] = {} },
+    ["pos_tc"] = { ["lines"] = {} },
+    ["pos_tr"] = { ["lines"] = {} },
+    ["pos_bl"] = { ["lines"] = { "Ch. left: %chap_pages_left" } },
+    ["pos_bc"] = { ["lines"] = { "Page %page_num of %page_count" } },
+    ["pos_br"] = { ["lines"] = { "%time_12h" } },
+    ["progress_bar_1"] = {
+        ["enabled"] = true,
+        ["type"] = "book",
+        ["chapter_ticks"] = "off",
+        ["style"] = "solid",
+        ["height"] = 15,
+        ["v_anchor"] = "bottom",
+    },
+}

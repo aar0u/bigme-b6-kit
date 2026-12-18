@@ -79,7 +79,7 @@ adb -s "$ADB_SERIAL" shell settings --user 10 put system deepsleep_open_airplane
 
 ## 需要备份的东西
 
-- 若要覆盖升级已安装的助手，把原签名文件 `signing.p12` 和 `signing-password` 一起保存在仓库外的加密存储，构建时通过 `B6_SIGNING_DIR` 指定。没有原签名时按[重新部署步骤](account-switch.md#upgrade-and-remove)处理。
+- 若要覆盖升级已安装的助手，把原签名文件 `signing.p12` 和 `signing-password` 一起保存在仓库外的加密存储，构建时通过 `B6_SIGNING_DIR` 指定。没有原签名时按[重新部署步骤](account-switch.md#安装和升级)处理。
 - 另存儿童按键回滚 JSON（如果通过脚本生成），以及各账号自己的书和词库。不要提交签名、分区镜像、第三方 APK、账号数据、截图或设备标识。机主 PIN 不写入脚本、文档或 Git。
 
 遇到故障先按[回滚与维护](recovery.md)处理，再继续下一项。

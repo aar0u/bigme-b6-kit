@@ -38,10 +38,10 @@ python3 scripts/txt-to-epub.py "小说.txt" "小说.epub"
 python3 -m unittest discover -s tests -v
 ```
 
-测试不需要设备或第三方 Python 包。APK 构建要求见[助手构建说明](docs/account-switch.md#build)。
+测试不需要设备或第三方 Python 包。APK 构建要求见[助手构建说明](docs/account-switch.md#构建)。
 
 ## 换电脑构建
 
-用仓库和常规构建工具即可重新生成两个模块，不必复制 `backups/` 或 `build/`。参见[助手构建说明](docs/account-switch.md#build)和[屏保构建说明](docs/restore-setup.md#从源码构建深睡修复包)。助手初装可生成新签名；覆盖升级需要原签名。如需公开仓库，先确认厂商允许再分发其中的原厂 JAR。
+用仓库和常规构建工具即可重新生成两个模块，不必复制 `backups/` 或 `build/`。参见[助手构建说明](docs/account-switch.md#构建)和[屏保构建说明](docs/restore-setup.md#从源码构建深睡修复包)。助手初装可生成新签名；覆盖升级需要原签名。如需公开仓库，先确认厂商允许再分发其中的原厂 JAR。
 
 第三方软件请从官方渠道获取。下载 APK 时用 24 个并行 HTTP Range 分段，合并后校验发布方提供的哈希，并验证 APK 签名。常用来源：[Magisk](https://github.com/topjohnwu/Magisk)、[inkOS](https://github.com/gezimos/inkOS)（实测官方 v0.6）。仓库尚未选定许可证。

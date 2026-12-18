@@ -70,9 +70,25 @@ def main():
         path.unlink()
     env = os.environ.copy()
     env["PATH"] = os.pathsep.join([str(jdk / "bin"), env["PATH"]])
+
+    def package_resources(name, manifest, resources, *flags):
+        if manifest.name != "AndroidManifest.xml":
+            # AAPT requires this filename even when the caller supplies -M.
+            destination = BUILD / name / "AndroidManifest.xml"
+            destination.parent.mkdir(exist_ok=True)
+            shutil.copyfile(manifest, destination)
+            manifest = destination
+        unsigned = BUILD / f"{name}-unsigned.apk"
+        run([aapt, "package", "-f", "-M", manifest, "-I", android, "-F", unsigned, "-S", resources, *flags], env)
+        return unsigned
+
+    generated = BUILD / "generated"
+    generated.mkdir(exist_ok=True)
+    assistant = package_resources("B6UserSwitch", ROOT / "AndroidManifest.xml", ROOT / "res", "-m", "-J", generated)
     run([
         jdk / "bin/javac", "-encoding", "UTF-8", "--release", "8",
-        "-classpath", android, "-d", classes, *sorted((ROOT / "src").rglob("*.java")),
+        "-classpath", android, "-sourcepath", generated, "-implicit:none", "-d", classes,
+        *sorted((ROOT / "src").rglob("*.java")),
     ], env)
     run([
         jdk / "bin/javac", "-encoding", "UTF-8", "-cp", classes,
@@ -103,19 +119,10 @@ def main():
         path.chmod(0o600)
     env["B6_SIGNING_PASSWORD"] = password_file.read_text()
 
-    def build_apk(name, manifest_file, inputs, resources=None):
-        unsigned = BUILD / f"{name}-unsigned.apk"
+    def build_apk(name, unsigned, inputs):
         aligned = BUILD / f"{name}-aligned.apk"
         dex = BUILD / f"{name}-dex.zip"
         apk = BUILD / f"{name}.apk"
-        manifest_path = ROOT / manifest_file
-        if manifest_path.name != "AndroidManifest.xml":
-            # AAPT requires this filename even when the caller supplies -M.
-            manifest_path = BUILD / name / "AndroidManifest.xml"
-            manifest_path.parent.mkdir(exist_ok=True)
-            shutil.copyfile(ROOT / manifest_file, manifest_path)
-        resource_args = ["-S", resources] if resources is not None else []
-        run([aapt, "package", "-f", "-M", manifest_path, "-I", android, "-F", unsigned, *resource_args], env)
         run([tools / "d8", "--min-api", "26", "--lib", android, "--output", dex, *inputs], env)
         with zipfile.ZipFile(dex) as code, zipfile.ZipFile(unsigned, "a", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("classes.dex", code.read("classes.dex"))
@@ -129,9 +136,9 @@ def main():
         run([tools / "apksigner", "verify", apk], env)
         return apk
 
-    apk = build_apk("B6UserSwitch", "AndroidManifest.xml", sorted(classes.rglob("*.class")), ROOT / "res")
-    home_apk = build_apk("B6KeyHome", "KeyHomeManifest.xml",
-                        [classes / "dev/local/b6userswitch/KeyHomeActivity.class"], ROOT / "home-res")
+    apk = build_apk("B6UserSwitch", assistant, sorted(classes.rglob("*.class")))
+    home = package_resources("B6KeyHome", ROOT / "KeyHomeManifest.xml", ROOT / "home-res")
+    home_apk = build_apk("B6KeyHome", home, [classes / "dev/local/b6userswitch/KeyHomeActivity.class"])
     payload = {
         Path("system/priv-app/B6UserSwitch/B6UserSwitch.apk"): apk,
         Path("system/app/B6KeyHome/B6KeyHome.apk"): home_apk,

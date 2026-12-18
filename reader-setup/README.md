@@ -10,6 +10,12 @@
 
 仓库不附带字体文件。Medium 在 KOReader 中的家族名仍是 `LXGW WenKai Mono`，与 Lua 配置一致。字体使用 [SIL Open Font License 1.1](https://github.com/lxgw/LxgwWenKai/blob/v1.530/OFL.txt)。SHA-256：`87edc1b6e2a5a6aae1f91b0a600538f3b2924e0f69c0080b97e50cd6f8763546`。
 
+## Bookends（可选）
+
+全新安装或重置后，先在 `/sdcard/koreader/plugins/` 安装 [Bookends v5.31.0](https://github.com/AndyHazz/bookends.koplugin/releases/tag/v5.31.0)，再在 KOReader 完全退出时，把 `Bookends-initial-settings.lua` 复制为 `/sdcard/koreader/settings/bookends.lua`。如已有同名配置或 `bookends_presets/`，先一起备份并移出原目录，不要混用旧预设。
+
+重新打开书籍后，底部显示无章节刻度的全书进度条、左侧本章剩余页数、中间全书页码和右侧时钟。关闭了 Bookends 的定时刷新，并隐藏原生状态栏，避免重复显示。
+
 ## MiXplorer
 
 在 MiXplorer 中打开文件并选择「导入」，顺序如下：
