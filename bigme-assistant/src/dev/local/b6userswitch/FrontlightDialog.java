@@ -1,6 +1,7 @@
 package dev.local.b6userswitch;
 
 import android.app.Activity;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -29,6 +30,29 @@ final class FrontlightDialog {
         138, 144, 150, 156, 162, 168, 174, 180, 188, 192, 198, 204, 206, 208,
         210, 212, 214, 216, 218, 220, 222
     };
+    private static final String[] LIGHT_MODES = {"LightOff", "LightDay", "LightNight", "LightBed", "LightUser"};
+
+    private enum Channel {
+        COLD("冷光", "screen_brightness_cold", "ColdValue", "LastColdLight", "_Brightness", 210),
+        WARM("暖光", "screen_brightness_warm", "WarmValue", "LastWarmLight", "_ColorTemp", 0);
+
+        final String label;
+        final String valueKey;
+        final String indexKey;
+        final String lastKey;
+        final String modeSuffix;
+        final int fallback;
+
+        Channel(String label, String valueKey, String indexKey, String lastKey, String modeSuffix, int fallback) {
+            this.label = label;
+            this.valueKey = valueKey;
+            this.indexKey = indexKey;
+            this.lastKey = lastKey;
+            this.modeSuffix = modeSuffix;
+            this.fallback = fallback;
+        }
+    }
+
     private static final ColorStateList CONTROL_FILL = new ColorStateList(
             new int[][]{{android.R.attr.state_pressed}, {android.R.attr.state_focused}, {}},
             new int[]{0xffdddddd, 0xffdddddd, Color.WHITE});
@@ -59,14 +83,15 @@ final class FrontlightDialog {
         }
         FrontlightDialog controls = new FrontlightDialog(activity);
         LinearLayout panel = DialogUi.panel(activity);
-        controls.addSlider(panel, "冷光", "screen_brightness_cold", 210, controls.cold);
-        controls.addSlider(panel, "暖光", "screen_brightness_warm", 0, controls.warm);
+        controls.addSlider(panel, Channel.COLD, controls.cold);
+        controls.addSlider(panel, Channel.WARM, controls.warm);
         DialogUi.show(activity, "亮度调节", panel, true, 368);
     }
 
-    private void addSlider(LinearLayout panel, String name, String key, int fallback, Method setter) {
+    private void addSlider(LinearLayout panel, Channel channel, Method setter) {
         Context context = panel.getContext();
-        int level = closestLevel(Settings.System.getInt(activity.getContentResolver(), key, fallback));
+        String name = channel.label;
+        int level = closestLevel(Settings.System.getInt(activity.getContentResolver(), channel.valueKey, channel.fallback));
         TextView title = new TextView(context);
         title.setTextSize(16);
         title.setTextColor(Color.BLACK);
@@ -106,7 +131,7 @@ final class FrontlightDialog {
                     pendingPreviewApplied = applied;
                 } else {
                     pendingPreviewApplied = null;
-                    save(key, value, applied);
+                    save(channel, progress, applied);
                 }
             }
 
@@ -120,7 +145,7 @@ final class FrontlightDialog {
             public void onStopTrackingTouch(SeekBar bar) {
                 dragging = false;
                 if (pendingPreviewApplied != null) {
-                    save(key, LEVELS[bar.getProgress()], pendingPreviewApplied);
+                    save(channel, bar.getProgress(), pendingPreviewApplied);
                     pendingPreviewApplied = null;
                 }
             }
@@ -221,9 +246,9 @@ final class FrontlightDialog {
         }
     }
 
-    private void save(String key, int value, boolean applied) {
+    private void save(Channel channel, int index, boolean applied) {
         try {
-            if (Settings.System.putInt(activity.getContentResolver(), key, value)) {
+            if (saveLevel(activity.getContentResolver(), channel, index)) {
                 if (!applied) {
                     Toast.makeText(activity, "亮度已保存，下次唤醒时生效。", Toast.LENGTH_LONG).show();
                 }
@@ -233,5 +258,15 @@ final class FrontlightDialog {
             // The settings provider can reject writes independently of the app op.
         }
         Toast.makeText(activity, "亮度未能保存。", Toast.LENGTH_LONG).show();
+    }
+
+    private static boolean saveLevel(ContentResolver resolver, Channel channel, int index) {
+        // Bigme reloads the active preset rather than the raw brightness.
+        int mode = Settings.System.getInt(resolver, "LightMode", 1);
+        String presetKey = mode >= 0 && mode < LIGHT_MODES.length ? LIGHT_MODES[mode] + channel.modeSuffix : null;
+        return Settings.System.putInt(resolver, channel.indexKey, index)
+                && Settings.System.putInt(resolver, channel.valueKey, LEVELS[index])
+                && (presetKey == null || Settings.System.putInt(resolver, presetKey, index))
+                && Settings.System.putInt(resolver, channel.lastKey, index);
     }
 }

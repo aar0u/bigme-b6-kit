@@ -96,9 +96,9 @@ public final class MainActivity extends Activity {
 
         addButton(menu, "Wi-Fi 传书", android.R.drawable.ic_menu_upload)
                 .setOnClickListener(view -> openWifiImport());
-        Button light = addButton(menu, "亮度调节", android.R.drawable.ic_menu_day);
+        Button light = addButton(menu, "亮度调节", R.drawable.ic_frontlight);
         Button recent = addButton(menu, "最近任务", android.R.drawable.ic_menu_recent_history);
-        Button home = addButton(menu, "回到桌面", android.R.drawable.ic_menu_view);
+        Button home = addButton(menu, "回到桌面", R.drawable.ic_home);
         home.setOnClickListener(view -> {
             startActivity(new Intent(this, KeyHomeActivity.class));
             finish();
