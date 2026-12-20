@@ -22,11 +22,17 @@ def check_permissions():
     manifest = ET.parse(ROOT / "AndroidManifest.xml").getroot()
     permissions = {node.get(NS + "name") for node in manifest.findall("uses-permission")}
     privileged = {"android.permission.MANAGE_USERS", "android.permission.REAL_GET_TASKS",
-                  "android.permission.FORCE_STOP_PACKAGES"}
+                  "android.permission.FORCE_STOP_PACKAGES", "android.permission.INTERACT_ACROSS_USERS"}
     expected = privileged | {"android.permission.WRITE_SETTINGS", "android.permission.ACCESS_WIFI_STATE",
                              "android.permission.CHANGE_WIFI_STATE", "android.permission.REORDER_TASKS"}
     if permissions != expected or manifest.findall(".//service") or manifest.findall(".//receiver"):
         raise SystemExit("Unexpected APK permission or background component")
+    providers = manifest.findall(".//provider")
+    if len(providers) != 1 or providers[0].attrib != {
+        NS + "name": ".FrontlightSettings", NS + "authorities": "dev.local.b6userswitch.frontlight",
+        NS + "exported": "false", NS + "singleUser": "true",
+    }:
+        raise SystemExit("Only the private owner frontlight provider is allowed")
     policy = ET.parse(
         ROOT / "module/system/etc/permissions/privapp-permissions-b6-user-switch.xml"
     ).getroot()

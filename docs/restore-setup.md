@@ -22,7 +22,7 @@
 
 1. 先用 USB 检查；可选[无线 ADB](adb.md)。机主在设备上设置并保管 PIN 或密码。可以先创建和配置限制用户，但机主凭据未设置时，不能防止儿童切回机主账号。恢复期间若息屏会断开无线 ADB，可临时延长机主的息屏时间，完成后改回原值。不改原厂深度休眠的 Wi-Fi 和飞行模式设置。
 2. 按[儿童账号](child-profile.md)创建限制用户并安装官方 inkOS 和 KOReader。同固件恢复出厂后，书架、WiFi Import 和 ColorDict 仍在。
-3. 按[Bigme 助手](account-switch.md)构建签名包，通过 Magisk 安装并重启。核对版本、两只 APK、两个用户的 `WRITE_SETTINGS` 和前光策略。
+3. 按[Bigme 助手](account-switch.md)构建签名包，通过 Magisk 安装并重启。核对版本、两只 APK、机主的 `WRITE_SETTINGS` 和前光策略。
 4. 在机主账号预览并应用儿童白名单。切到儿童账号后，[导入 inkOS 桌面预设](child-profile.md#inkos-home)并核对四个入口，再[配置按键](child-input.md)并保留回滚 JSON。
 5. 重启后实按 1 到 5 键。打开词典后按 5、再按 4，确认中间不显示词典就回到 inkOS。确认最近任务不列其他账号的应用，停掉最后一个会退出。若按键没响应，按儿童按键文档初始化后台组件，不要开启 Settings。
 6. [充电限制](charging.md)单独恢复。先确认 MediaTek 充电节点的行为，没有别的控制脚本，再装 80% 停、75% 恢复的脚本。
@@ -44,6 +44,18 @@
 - 诊断通过后，用 Magisk 安装同一模块的 `b6-child-screensaver-policy-update.zip`，重启后有 600 秒确认窗口。超时会重启并恢复原屏保补丁；不会叠装模块。更新前确认暂存模块没有旧的 `accepted`、`armed`、`expired`、`rolled-back` 或 `disable`。不要直接覆盖 `/system/framework`。
 - 核对已启动的框架哈希，确认原厂屏保能正常启停、实体屏能恢复。深睡修复版还要验证儿童息屏至少 90 秒、Wi-Fi 先关闭再恢复、唤醒回原应用。通过后才以 root 在 `/data/adb/modules/b6_native_screensaver/` 内把本次启动的 `armed` 原子改名为 `accepted`。确认 `armed` 等于本次 `/proc/sys/kernel/random/boot_id` 且不存在 `expired` 或 `disable`。到期不确认就让它回滚，不预先创建 `accepted`。
 - 要停用时用 Magisk 的模块开关，重启并核对原厂 JAR 哈希。不要手动启动原厂 `ScreenSaveActivity` 来补救；它可能不走正常的退出流程。
+
+### 全局前光
+
+配合助手 1.31，在已验收的 0.5 上安装同模块的 `b6-owner-frontlight-update.zip`（0.6），让唤醒也使用机主亮度。600 秒内未确认则回到 0.5。
+
+将已验收的 0.5 `services.jar` 从设备拉到仓库外，用 JDK 17 和相同的 smali 依赖构建：
+
+```sh
+adb -s "$ADB_SERIAL" pull /system/framework/services.jar /path/to/accepted-services.jar
+python3 screensaver/build.py --smali-libs "$ANDROID_HOME/cmdline-tools/latest/lib" \
+  --accepted-framework /path/to/accepted-services.jar
+```
 
 ### 从源码构建深睡修复包
 

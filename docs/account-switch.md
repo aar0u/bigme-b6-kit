@@ -31,7 +31,7 @@ python3 bigme-assistant/build.py
 
 ## 使用
 
-- **亮度调节**：拖动时预览，松手时保存。按 `−` 或 `+` 调一档并立即保存。两种操作都写入当前账号选用的灯光预设。
+- **亮度调节**：拖动时预览，松手时保存；按 `−` 或 `+` 立即保存一档。两个账号都修改机主当前的灯光预设，与原厂控制中心共用。唤醒也要用同一套值时，需装 [0.6 固件补丁](restore-setup.md#全局前光)。
 - **Wi-Fi**：飞行模式下若系统拒绝直接切换，机主会跳到 WLAN 设置，儿童只收到提示。助手不改飞行模式或休眠策略。
 - **Wi-Fi 传书**：打开当前账号的原厂传书界面。两个账号共用端口 `58888`；遇到 `Address already in use` 时，回到占用端口的账号结束传书并退出界面。助手不会强停另一账号的传书。
 - **最近任务**：只列当前账号的应用，不列 Home 和传书。点应用切换，点 `×` 停止；停止可能中断下载或通知。
@@ -39,12 +39,10 @@ python3 bigme-assistant/build.py
 
 ## 安装后检查
 
-重启后确认助手安装在 `/system/priv-app/B6UserSwitch/`，儿童账号能找到 `dev.local.b6keyhome`。若亮度不能保存，从 Root Shell 给两个账号授权：
+重启后确认助手安装在 `/system/priv-app/B6UserSwitch/`，儿童账号能找到 `dev.local.b6keyhome`。若亮度不能保存，从 Root Shell 给机主助手授权：
 
 ```sh
-for user in 0 10; do
-  cmd appops set --user "$user" dev.local.b6userswitch WRITE_SETTINGS allow
-done
+cmd appops set --user 0 dev.local.b6userswitch WRITE_SETTINGS allow
 ```
 
-在两个账号分别试调光，确认切 App、息屏再唤醒后仍保留各自设置。确认最近任务不跨账号，回机主仍要求凭据。让儿童在书里连续按两次第 5 键，确认能打开助手并回原书；在最近任务面板里也试一次。测试关闭 Wi-Fi 前，先确认有 USB ADB 等恢复通道。
+在两个账号分别试调光，检查控制中心和助手档位一致，唤醒后也保留同一套亮度。确认最近任务不跨账号，回机主仍要求凭据。让儿童在书里连续按两次第 5 键，确认能打开助手并回原书；在最近任务面板里也试一次。测试关闭 Wi-Fi 前，先确认有 USB ADB 等恢复通道。

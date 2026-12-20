@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 STOCK = ROOT / "firmware/Bigme_V1.020260923/services.jar"
 STOCK_HASH = "1aeebf91bc59e25c5b45b1b76846e2690f72c439e84eb78508db77f1ea716cdb"
 PREVIOUS_HASH = "e6430e6759d5b278731c1c69b527736f42a54eb7540bd6424c2d42b5bb24c19d"
+ACCEPTED_HASH = "ec6d2c77c59dde9891904360aaa1e8500610ae02b12dd27bbceba0e219ed54dc"
 HELPER_PATH = Path("com/android/server/display/B6LogoRouting.java")
 
 
@@ -36,40 +37,47 @@ def build_framework(source, work, stock, original_dex, jdk, android, d8, classpa
     with ZipFile(helper_dex) as dex:
         bridge.write_bytes(dex.read("classes.dex"))
     run(jdk / "java", "-cp", classpath, "Patch", original_dex, bridge, patched_dex)
-    framework = work / "services.jar"
-    patched = patched_dex.read_bytes()
+    return replace_dex(stock, work / "services.jar", patched_dex.read_bytes())
+
+
+def replace_dex(source, framework, patched):
     with ZipFile(framework, "w") as output:
-        for entry in stock.infolist():
-            data = patched if entry.filename == "classes.dex" else stock.read(entry)
+        for entry in source.infolist():
+            data = patched if entry.filename == "classes.dex" else source.read(entry)
             output.writestr(copy(entry), data)
     with ZipFile(framework) as built:
-        if built.testzip() or built.namelist() != stock.namelist() or any(
-                built.read(name) != stock.read(name) for name in stock.namelist() if name != "classes.dex"):
+        if built.testzip() or built.namelist() != source.namelist() or any(
+                built.read(name) != source.read(name) for name in source.namelist() if name != "classes.dex"):
             raise SystemExit("Unexpected change outside classes.dex")
     return framework.read_bytes()
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build the B6 child screensaver framework update")
+    parser = argparse.ArgumentParser(description="Build a B6 screensaver or owner-frontlight framework update")
     parser.add_argument("--smali-libs", type=Path, required=True, help="Directory containing dexlib2 3.0.3 and its dependency JARs")
+    parser.add_argument("--accepted-framework", type=Path, help="Build only the owner-frontlight trial using the verified 0.5 JAR as rollback")
     args = parser.parse_args()
 
     stock_bytes = STOCK.read_bytes()
     if sha256(stock_bytes) != STOCK_HASH:
         raise SystemExit("Stock services.jar does not match Bigme_V1.020260923")
     sdk_path = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME")
-    if not sdk_path or not os.environ.get("JAVA_HOME"):
-        raise SystemExit("Set ANDROID_HOME and JAVA_HOME")
-    sdk, jdk = Path(sdk_path).resolve(), Path(os.environ["JAVA_HOME"]).resolve() / "bin"
-    android = sdk / "platforms/android-34/android.jar"
-    d8 = sdk / "build-tools/34.0.0/d8"
+    if not os.environ.get("JAVA_HOME") or (not args.accepted_framework and not sdk_path):
+        raise SystemExit("Set JAVA_HOME and, for the screensaver build, ANDROID_HOME")
+    jdk = Path(os.environ["JAVA_HOME"]).resolve() / "bin"
+    required = [jdk / "java", jdk / "javac"]
+    if not args.accepted_framework:
+        sdk = Path(sdk_path).resolve()
+        android = sdk / "platforms/android-34/android.jar"
+        d8 = sdk / "build-tools/34.0.0/d8"
+        required.extend((android, d8))
     jars = sorted(args.smali_libs.resolve().rglob("*.jar"))
     if not any(jar.name == "smali-dexlib2-3.0.3.jar" for jar in jars):
         raise SystemExit("Missing smali-dexlib2-3.0.3.jar in --smali-libs")
     libraries = os.pathsep.join(map(str, jars))
     env = os.environ.copy()
     env["PATH"] = os.pathsep.join([str(jdk), env["PATH"]])
-    for tool in (android, d8, jdk / "java", jdk / "javac"):
+    for tool in required:
         if not tool.is_file():
             raise SystemExit(f"Required build tool not found: {tool}")
 
@@ -77,27 +85,39 @@ def main():
     scripts = {name: ROOT / "guard" / name for name in ("post-fs-data.sh", "watchdog.sh")}
     for script in scripts.values():
         run("sh", "-n", script)
-    with tempfile.TemporaryDirectory() as temp, ZipFile(BytesIO(stock_bytes)) as stock:
+    with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         original_dex = work / "original.dex"
-        original_dex.write_bytes(stock.read("classes.dex"))
         checks = work / "checks"
         run(jdk / "javac", "-d", checks, *sorted((ROOT / "check").rglob("*.java")), helper)
         run(jdk / "java", "-cp", checks, "RouteCheck")
         tools = work / "tools"
         run(jdk / "javac", "-cp", libraries, "-d", tools, ROOT / "Patch.java")
         classpath = os.pathsep.join([str(tools), libraries])
-        fallback = build_framework(ROOT / "previous" / HELPER_PATH, work / "previous",
-                                   stock, original_dex, jdk, android, d8, classpath, env)
-        if sha256(fallback) != PREVIOUS_HASH:
-            raise SystemExit("Rebuilt fallback does not match the device-tested services.jar")
-        payload = build_framework(helper, work / "updated", stock, original_dex, jdk, android, d8, classpath, env)
+        if args.accepted_framework:
+            rollback = args.accepted_framework.read_bytes()
+            if sha256(rollback) != ACCEPTED_HASH:
+                raise SystemExit("Rollback input must match the accepted 0.5 services.jar")
+            with ZipFile(BytesIO(rollback)) as accepted:
+                original_dex.write_bytes(accepted.read("classes.dex"))
+                patched = work / "owner-frontlight.dex"
+                run(jdk / "java", "-cp", classpath, "Patch", original_dex, "owner-frontlight", patched)
+                framework = replace_dex(accepted, work / "services.jar", patched.read_bytes())
+            modules = [("b6-owner-frontlight-update.zip", 6, 600, framework, rollback)]
+        else:
+            with ZipFile(BytesIO(stock_bytes)) as stock:
+                original_dex.write_bytes(stock.read("classes.dex"))
+                fallback = build_framework(ROOT / "previous" / HELPER_PATH, work / "previous",
+                                           stock, original_dex, jdk, android, d8, classpath, env)
+                if sha256(fallback) != PREVIOUS_HASH:
+                    raise SystemExit("Rebuilt fallback does not match the device-tested services.jar")
+                payload = build_framework(helper, work / "updated", stock, original_dex, jdk, android, d8, classpath, env)
+            modules = [("b6-rollback-to-accepted-check.zip", 3, 75, fallback, fallback),
+                       ("b6-child-screensaver-policy-update.zip", 5, 600, payload, fallback)]
 
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
-    for name, version, delay, framework in (
-            ("b6-rollback-to-accepted-check.zip", 3, 75, fallback),
-            ("b6-child-screensaver-policy-update.zip", 5, 600, payload)):
+    for name, version, delay, framework, rollback in modules:
         module = build / name
         with ZipFile(module, "w", ZIP_DEFLATED) as archive:
             archive.writestr("module.prop", "id=b6_native_screensaver\nname=B6 native screensaver\n"
@@ -106,9 +126,12 @@ def main():
             archive.writestr("customize.sh", "".join(f'set_perm "$MODPATH/{script}" 0 0 0755\n' for script in scripts))
             archive.writestr("timeout-seconds", f"{delay}\n")
             for script, path in scripts.items():
-                archive.writestr(script, path.read_bytes())
+                data = path.read_text()
+                if script == "post-fs-data.sh":
+                    data = data.replace(f"OLD_HASH={PREVIOUS_HASH}", f"OLD_HASH={sha256(rollback)}")
+                archive.writestr(script, data)
             archive.writestr("payload/services.jar", framework)
-            archive.writestr("rollback/services.jar", fallback)
+            archive.writestr("rollback/services.jar", rollback)
         with ZipFile(module) as archive:
             if archive.testzip():
                 raise SystemExit(f"Generated module ZIP failed verification: {module}")

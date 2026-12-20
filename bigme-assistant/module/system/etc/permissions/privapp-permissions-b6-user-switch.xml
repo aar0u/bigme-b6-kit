@@ -2,6 +2,7 @@
 <permissions>
     <privapp-permissions package="dev.local.b6userswitch">
         <permission name="android.permission.MANAGE_USERS" />
+        <permission name="android.permission.INTERACT_ACROSS_USERS" />
         <permission name="android.permission.REAL_GET_TASKS" />
         <permission name="android.permission.FORCE_STOP_PACKAGES" />
     </privapp-permissions>
