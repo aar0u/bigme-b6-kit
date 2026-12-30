@@ -7,6 +7,7 @@ from http.client import HTTPException
 from itertools import chain, zip_longest
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -37,6 +38,8 @@ def fetch(url):
     # Douban's image host answers 418 without a Referer from its own site.
     if 'douban' in url:
         headers['Referer'] = 'https://book.douban.com/'
+    # Image links may contain Chinese, which urlopen does not take.
+    url = quote(url, safe="%/:?#[]@!$&'()*+,;=~")
     with urlopen(Request(url, headers=headers), timeout=6) as response:
         data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
@@ -122,12 +125,12 @@ def book_name(title):
     return name.strip(' _-') or title
 
 
-def find_covers(query):
+def find_covers(title, author):
     """Return up to MAX_COVERS (cover, image bytes) pairs.
 
     Books with the closest titles come first; web images fill the remaining places.
     """
-    def search(name, source):
+    def search(name, source, query=title):
         try:
             return source(query)
         except SOURCE_ERRORS as exc:
@@ -143,12 +146,14 @@ def find_covers(query):
     def key(text):
         return re.sub(r'\W', '', text).lower()
 
-    wanted = key(query)
+    wanted = key(title)
     found = []
     with ThreadPoolExecutor(MAX_COVERS) as pool:
-        web = pool.submit(search, 'Bing', search_bing)
+        # An author in the query helps Bing, but makes the book sites miss the book.
+        web = pool.submit(search, 'Bing', search_bing, f'{title} {author}'.strip())
         interleaved = chain.from_iterable(zip_longest(*pool.map(search, BOOK_SITES, BOOK_SITES.values())))
-        books = [cover for cover in interleaved if cover and wanted in key(cover.title)]
+        books = [cover for cover in interleaved
+                 if cover and wanted in key(cover.title) and key(author) in key(cover.author)]
         books.sort(key=lambda cover: len(key(cover.title)))
         images = sorted(web.result(), key=lambda cover: wanted not in key(cover.title))
         # Some web images are gone or refuse downloads, so try more than needed.
@@ -216,16 +221,16 @@ def show(found):
         print(f'{i}. ' + ''.join(char for char in label if char.isprintable()))
 
 
-def pick_cover(title):
+def pick_cover(title, author):
     """Return the chosen image, or None when the user skips the cover."""
-    query = book_name(title)
-    print(f'Searching covers for "{query}"...')
-    found = find_covers(query)
+    name = book_name(title)
+    print(f'Searching covers for "{name}"' + (f' by {author}' if author else '') + '...')
+    found = find_covers(name, author)
     if found:
         show(found)
-        prompt = f'Cover: 1-{len(found)} to choose, an image URL, or Enter to skip: '
+        prompt = f'Cover: 1-{len(found)} to choose, an image file or URL, or Enter to skip: '
     else:
-        prompt = 'No covers found. Paste an image URL, or Enter to skip: '
+        prompt = 'No covers found. Enter an image file or URL, or Enter to skip: '
     while True:
         try:
             answer = input(prompt).strip()
@@ -236,10 +241,10 @@ def pick_cover(title):
             return None
         if answer.isdecimal() and 1 <= int(answer) <= len(found):
             return found[int(answer) - 1][1]
-        if not answer.startswith(('http://', 'https://')):
-            print('Enter a listed number or an http(s) image URL.')
-            continue
         try:
-            return cover_image(fetch(quote(answer, safe="%/:?#[]@!$&'()*+,;=~")))
+            if answer.startswith(('http://', 'https://')):
+                return cover_image(fetch(answer))
+            # Terminals quote the path of a file dropped on them.
+            return cover_image(Path(answer.strip('\'"')).expanduser().read_bytes())
         except (OSError, HTTPException, ValueError) as exc:
             print(f'Cannot use that image: {exc}')

@@ -10,19 +10,19 @@ import sys
 from uuid import NAMESPACE_URL, uuid5
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
-from cover_picker import cover_image, media_type, pick_cover
+from cover_picker import media_type, pick_cover
 
 
 NUMBER = r"[0-9０-９〇零一二三四五六七八九十百千万亿两]+"
 NUMBERED = rf"第\s*{NUMBER}\s*"
 CHAPTER = rf"{NUMBERED}[章节節回]"
-VOLUME = rf"{NUMBERED}卷"
+VOLUME = rf"{NUMBERED}[卷部]"
 SEPARATOR = r"[\s:：.．、·•・—–-]"
 TITLE_TAIL = rf"(?:{SEPARATOR}.*)?"
 CHAPTER_PATTERN = (
     rf"(?:{VOLUME}\s+)?{CHAPTER}{TITLE_TAIL}"
     rf"|{VOLUME}(?!{SEPARATOR}+{CHAPTER}){TITLE_TAIL}"
-    rf"|卷\s*{NUMBER}|序章|终章|終章|后记|後記|尾声|尾聲|番外{TITLE_TAIL}"
+    rf"|卷\s*{NUMBER}|序章|序言|楔子|引子|前言|终章|終章|后记|後記|尾声|尾聲|番外{TITLE_TAIL}"
 )
 INVALID_XML = re.compile(r"[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]")
 CONTAINER = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -134,9 +134,7 @@ def main():
     parser.add_argument('--author', help='Optional EPUB author')
     parser.add_argument('--encoding', help='TXT encoding; default: try UTF-8, then GB18030')
     parser.add_argument('--chapter-pattern', default=CHAPTER_PATTERN, help='Regex matched against a whole stripped line')
-    cover_options = parser.add_mutually_exclusive_group()
-    cover_options.add_argument('--cover', type=Path, help='Cover image; formats other than JPEG and PNG need ffmpeg; default: search online and ask, when run in a terminal')
-    cover_options.add_argument('--no-cover', action='store_true', help='Do not search for a cover')
+    parser.add_argument('--no-cover', action='store_true', help='Do not search and ask for a cover')
     args = parser.parse_args()
     source = args.source
     output = args.output or source.with_suffix('.epub')
@@ -158,13 +156,8 @@ def main():
         modified = datetime.fromtimestamp(source.stat().st_mtime, timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         uid = uuid5(NAMESPACE_URL, title + '\n' + text).urn
         cover = None
-        if args.cover:
-            try:
-                cover = cover_image(args.cover.read_bytes())
-            except ValueError as exc:
-                parser.error(f'{args.cover}: {exc}')
-        elif not args.no_cover and sys.stdin.isatty() and sys.stdout.isatty():
-            cover = pick_cover(title)
+        if not args.no_cover and sys.stdin.isatty() and sys.stdout.isatty():
+            cover = pick_cover(title, args.author or '')
         with output.open('xb') as file:
             try:
                 with ZipFile(file, 'w', compression=ZIP_DEFLATED) as archive:
